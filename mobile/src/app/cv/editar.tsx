@@ -13,11 +13,11 @@ import {
 } from 'react-native';
 
 import { AppHeader, HeaderIconButton } from '@/components/ui/AppHeader';
-import { Chip } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { Screen } from '@/components/ui/Screen';
+import { SkillChip } from '@/components/SkillChip';
 import { useCV } from '@/context/CVContext';
 import { allSkills } from '@/data/offers';
 import { showAlert } from '@/lib/alert';
@@ -384,18 +384,13 @@ function CVEditor() {
                 </View>
                 <View style={styles.skills}>
                   {draft.skills.map((item) => (
-                    <Pressable
+                    <SkillChip
                       key={item}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Quitar ${item}`}
-                      onPress={() =>
+                      label={item}
+                      onRemove={() =>
                         patch({ skills: draft.skills.filter((owned) => owned !== item) })
                       }
-                      style={styles.skillChip}
-                    >
-                      <Text style={styles.skillChipText}>{item}</Text>
-                      <Ionicons name="close" size={13} color={colors.navy} />
-                    </Pressable>
+                    />
                   ))}
                 </View>
               </Card>
@@ -408,7 +403,12 @@ function CVEditor() {
                   </Text>
                   <View style={styles.suggestions}>
                     {suggestions.map((item) => (
-                      <Chip key={item} label={item} onPress={() => addSkill(item)} icon="add" />
+                      <SkillChip
+                        key={item}
+                        label={item}
+                        onPress={() => addSkill(item)}
+                        trailingIcon="add"
+                      />
                     ))}
                   </View>
                 </Card>
@@ -537,20 +537,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 7,
-  },
-  skillChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: colors.ice,
-    borderRadius: radius.pill,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-  },
-  skillChipText: {
-    ...typography.small,
-    color: colors.navy,
-    fontWeight: '700',
   },
   suggestions: {
     flexDirection: 'row',

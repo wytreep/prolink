@@ -3,13 +3,15 @@ import { router } from 'expo-router';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { AppHeader, HeaderIconButton } from '@/components/ui/AppHeader';
+import { Accordion } from '@/components/ui/Accordion';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { EmptyState, Screen, SectionHeader } from '@/components/ui/Screen';
+import { SkillChip } from '@/components/SkillChip';
 import { useCV } from '@/context/CVContext';
 import { interviewTips } from '@/data/demo';
 import { showAlert } from '@/lib/alert';
@@ -20,7 +22,6 @@ import type { CVData } from '@/types';
 export default function CVScreen() {
   const { cv, completeness } = useCV();
   const [downloading, setDownloading] = useState(false);
-  const [openTip, setOpenTip] = useState<string | null>(null);
 
   const edit = (section: string) =>
     router.push({ pathname: '/cv/editar', params: { section } });
@@ -106,13 +107,6 @@ export default function CVScreen() {
             loading={downloading}
             fullWidth
           />
-          <Button
-            title="Editar hoja de vida"
-            variant="secondary"
-            icon="create-outline"
-            onPress={() => edit('profile')}
-            fullWidth
-          />
         </Card>
 
         <SectionHeader title="Perfil profesional" actionLabel="Editar" onAction={() => edit('profile')} />
@@ -135,7 +129,9 @@ export default function CVScreen() {
                     {item.start} — {item.end}
                   </Text>
                   {item.description ? (
-                    <Text style={styles.itemDescription}>{item.description}</Text>
+                    <Text style={styles.itemDescription} numberOfLines={2}>
+                      {item.description}
+                    </Text>
                   ) : null}
                 </View>
               </Card>
@@ -158,9 +154,7 @@ export default function CVScreen() {
           {cv.skills.length ? (
             <View style={styles.skills}>
               {cv.skills.map((skill) => (
-                <View key={skill} style={styles.skill}>
-                  <Text style={styles.skillText}>{skill}</Text>
-                </View>
+                <SkillChip key={skill} label={skill} />
               ))}
             </View>
           ) : (
@@ -185,7 +179,11 @@ export default function CVScreen() {
                   <Text style={styles.itemPeriod}>
                     {item.start} — {item.end}
                   </Text>
-                  {item.detail ? <Text style={styles.itemDescription}>{item.detail}</Text> : null}
+                  {item.detail ? (
+                    <Text style={styles.itemDescription} numberOfLines={2}>
+                      {item.detail}
+                    </Text>
+                  ) : null}
                 </View>
               </Card>
             ))}
@@ -203,32 +201,13 @@ export default function CVScreen() {
         )}
 
         <SectionHeader title="Consejos de entrevista" />
-        <Card style={styles.tipsCard}>
-          {interviewTips.map((tip) => {
-            const open = openTip === tip.title;
-            return (
-              <View key={tip.title} style={styles.tip}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded: open }}
-                  onPress={() => setOpenTip(open ? null : tip.title)}
-                  style={styles.tipHeader}
-                >
-                  <View style={styles.tipIcon}>
-                    <Ionicons name="bulb-outline" size={17} color={colors.orangeDark} />
-                  </View>
-                  <Text style={styles.tipTitle}>{tip.title}</Text>
-                  <Ionicons
-                    name={open ? 'chevron-up' : 'chevron-down'}
-                    size={16}
-                    color={colors.muted}
-                  />
-                </Pressable>
-                {open ? <Text style={styles.tipBody}>{tip.body}</Text> : null}
-              </View>
-            );
-          })}
-        </Card>
+        <View style={styles.tipsList}>
+          {interviewTips.map((tip) => (
+            <Accordion key={tip.title} title={tip.title} icon="bulb-outline">
+              <Text style={styles.tipBody}>{tip.body}</Text>
+            </Accordion>
+          ))}
+        </View>
 
         <Button
           title={downloading ? 'Generando PDF…' : pdfLabel}
@@ -519,17 +498,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 7,
   },
-  skill: {
-    backgroundColor: colors.ice,
-    borderRadius: radius.pill,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-  },
-  skillText: {
-    ...typography.small,
-    color: colors.navy,
-    fontWeight: '700',
-  },
   educationCard: {
     flexDirection: 'row',
     gap: 11,
@@ -542,41 +510,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tipsCard: {
-    gap: 0,
-    paddingVertical: 4,
-  },
-  tip: {
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    paddingVertical: 2,
-  },
-  tipHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 9,
-    paddingVertical: 10,
-  },
-  tipIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    backgroundColor: colors.orangeSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tipTitle: {
-    flex: 1,
-    ...typography.small,
-    color: colors.text,
-    fontWeight: '700',
+  tipsList: {
+    gap: 8,
   },
   tipBody: {
     ...typography.small,
     color: colors.muted,
     lineHeight: 19,
-    paddingBottom: 10,
-    paddingLeft: 41,
   },
   footer: {
     ...typography.tiny,

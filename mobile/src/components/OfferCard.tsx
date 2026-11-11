@@ -12,10 +12,9 @@ type Props = {
   saved: boolean;
   onPress: () => void;
   onToggleSave: () => void;
-  compact?: boolean;
 };
 
-export function OfferCard({ offer, matchPct, saved, onPress, onToggleSave, compact }: Props) {
+export function OfferCard({ offer, matchPct, saved, onPress, onToggleSave }: Props) {
   const matchTone = matchPct >= 75 ? 'green' : matchPct >= 55 ? 'yellow' : 'gray';
   return (
     <View style={styles.wrapper}>
@@ -54,12 +53,6 @@ export function OfferCard({ offer, matchPct, saved, onPress, onToggleSave, compa
           <View style={styles.metaDot} />
           <Text style={styles.metaText}>{offer.duration}</Text>
         </View>
-
-        {!compact ? (
-          <Text style={styles.description} numberOfLines={2}>
-            {offer.description}
-          </Text>
-        ) : null}
 
         <View style={styles.bottomRow}>
           <View style={styles.badges}>
@@ -177,11 +170,6 @@ const styles = StyleSheet.create({
     height: 3,
     borderRadius: 2,
     backgroundColor: colors.mutedLight,
-  },
-  description: {
-    ...typography.small,
-    color: colors.muted,
-    lineHeight: 18,
   },
   bottomRow: {
     flexDirection: 'row',

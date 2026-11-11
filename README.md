@@ -136,6 +136,7 @@ Docente: **Leidy Johanna Carvajal** · Institución Universitaria Antonio José 
 - [ADR-0001 — Base de datos única](docs/adr/0001-mongodb-como-base-de-datos-unica.md)
 - [Guía técnica y glosario del código](docs/GUIA_PROYECTO.md)
 - [Guía de presentación y demo](docs/GUIA_PRESENTACION.md)
+- [Guion para 4 expositores con el código clave](docs/GUION_4_EXPOSITORES.md)
 - [App móvil — instalación, modo demo y conexión con la API](mobile/README.md)
 - Gestión del backlog: Jira, proyecto **PRL**
 

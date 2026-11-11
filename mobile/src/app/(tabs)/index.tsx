@@ -111,8 +111,7 @@ export default function HomeScreen() {
           <Badge label="Prácticas 2026-2" tone="navy" icon="sparkles-outline" />
           <Text style={styles.heroTitle}>Tu próxima práctica está más cerca</Text>
           <Text style={styles.heroText}>
-            Tenemos {offers.length} ofertas activas y tu mejor compatibilidad es del {topMatch}%.
-            Explora, guarda y postúlate en pocos pasos.
+            {offers.length} ofertas activas · tu mejor match es {topMatch}%
           </Text>
           <Button
             title="Explorar ofertas"
@@ -158,7 +157,6 @@ export default function HomeScreen() {
               saved={isSaved(offer.id)}
               onPress={() => router.push({ pathname: '/ofertas/[id]', params: { id: offer.id } })}
               onToggleSave={() => toggleSaved(offer.id)}
-              compact
             />
           ))}
         </View>

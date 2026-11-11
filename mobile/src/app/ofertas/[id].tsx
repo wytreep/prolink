@@ -6,8 +6,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { AppHeader, HeaderIconButton } from '@/components/ui/AppHeader';
+import { Accordion } from '@/components/ui/Accordion';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { EmptyState } from '@/components/ui/Screen';
+import { SkillChip } from '@/components/SkillChip';
 import { useCV } from '@/context/CVContext';
 import { useOffers } from '@/context/OffersContext';
 import {
@@ -127,20 +129,16 @@ export default function OfferDetailScreen() {
           </View>
           <ProgressBar value={match} color={colors.green} height={10} />
           <Text style={styles.matchHint}>
-            {owned.length} de {offer.skills.length} habilidades requeridas ya están en tu hoja de
-            vida.
+            {owned.length} de {offer.skills.length} habilidades en tu perfil
           </Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Habilidades que ya tienes</Text>
+          <Text style={styles.sectionTitle}>Ya tienes</Text>
           {owned.length ? (
             <View style={styles.chips}>
               {owned.map((skill) => (
-                <View key={skill} style={[styles.skill, styles.skillOwned]}>
-                  <Ionicons name="checkmark" size={13} color={colors.greenDark} />
-                  <Text style={[styles.skillText, { color: colors.greenDark }]}>{skill}</Text>
-                </View>
+                <SkillChip key={skill} label={skill} tone="owned" />
               ))}
             </View>
           ) : (
@@ -151,45 +149,41 @@ export default function OfferDetailScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Habilidades por desarrollar</Text>
+          <Text style={styles.sectionTitle}>Te faltan</Text>
           {missing.length ? (
             <View style={styles.chips}>
               {missing.map((skill) => (
-                <View key={skill} style={[styles.skill, styles.skillMissing]}>
-                  <Ionicons name="add" size={13} color={colors.orangeDark} />
-                  <Text style={[styles.skillText, { color: colors.orangeDark }]}>{skill}</Text>
-                </View>
+                <SkillChip key={skill} label={skill} tone="missing" />
               ))}
             </View>
           ) : (
-            <Text style={styles.mutedText}>
-              ¡Cubres todas las habilidades! Es una excelente oportunidad para postularte.
-            </Text>
+            <Text style={styles.mutedText}>¡Cubres todas las habilidades!</Text>
           )}
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Sobre la práctica</Text>
+        <Accordion title="Sobre la práctica" icon="information-circle-outline">
           <Text style={styles.bodyText}>{offer.description}</Text>
-        </View>
+        </Accordion>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Responsabilidades</Text>
+        <Accordion
+          title="Responsabilidades"
+          icon="list-outline"
+          badge={offer.responsibilities.length}
+        >
           {offer.responsibilities.map((item) => (
             <Bullet key={item} text={item} icon="checkmark-circle" color={colors.green} />
           ))}
-        </View>
+        </Accordion>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Requisitos</Text>
+        <Accordion title="Requisitos" icon="checkmark-done-outline" badge={offer.requirements.length}>
           {offer.requirements.map((item) => (
             <Bullet key={item} text={item} icon="ellipse" color={colors.orange} />
           ))}
-        </View>
+        </Accordion>
 
         {company ? (
-          <View style={styles.companyCard}>
-            <View style={styles.companyCardTop}>
+          <Accordion title={`Sobre ${company.name}`} icon="business-outline">
+            <View style={styles.companyRow}>
               <View style={[styles.companyLogoSmall, { backgroundColor: company.color }]}>
                 <Text style={styles.companyLogoSmallText}>{company.initials}</Text>
               </View>
@@ -200,12 +194,12 @@ export default function OfferDetailScreen() {
                 </Text>
               </View>
             </View>
-            <Text style={styles.companyAbout}>{company.about}</Text>
+            <Text style={styles.bodyText}>{company.about}</Text>
             <View style={styles.websiteRow}>
               <Ionicons name="globe-outline" size={14} color={colors.blue} />
               <Text style={styles.website}>{company.website}</Text>
             </View>
-          </View>
+          </Accordion>
         ) : null}
 
         {applied ? (
@@ -372,24 +366,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
   },
-  skill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    borderRadius: radius.pill,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-  },
-  skillOwned: {
-    backgroundColor: colors.greenSoft,
-  },
-  skillMissing: {
-    backgroundColor: colors.orangeSoft,
-  },
-  skillText: {
-    ...typography.small,
-    fontWeight: '700',
-  },
   mutedText: {
     ...typography.small,
     color: colors.muted,
@@ -410,14 +386,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     lineHeight: 19,
   },
-  companyCard: {
-    backgroundColor: colors.white,
-    borderRadius: radius.lg,
-    padding: 16,
-    gap: 10,
-    ...shadow.card,
-  },
-  companyCardTop: {
+  companyRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -443,11 +412,6 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontWeight: '500',
     marginTop: 1,
-  },
-  companyAbout: {
-    ...typography.small,
-    color: colors.muted,
-    lineHeight: 19,
   },
   websiteRow: {
     flexDirection: 'row',
