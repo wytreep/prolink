@@ -2,7 +2,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -21,6 +20,7 @@ import { Input } from '@/components/ui/Input';
 import { Screen } from '@/components/ui/Screen';
 import { useAuth } from '@/context/AuthContext';
 import { useFinance } from '@/context/FinanceContext';
+import { showAlert } from '@/lib/alert';
 import {
   formatAmountInput,
   inputDateToIso,
@@ -66,16 +66,16 @@ export default function NewTransactionScreen() {
 
     setSaving(true);
     try {
-      await addTransaction({
+      const saved = await addTransaction({
         type,
         amountCop: amount,
         description,
         ...(type === 'expense' ? { bucket } : {}),
         date: isoDate,
       });
-      Alert.alert(
+      showAlert(
         'Movimiento guardado',
-        isOffline || isDemo
+        saved.pending || isDemo
           ? 'Quedó guardado en tu dispositivo. Se sincronizará cuando tengas conexión.'
           : 'Tu presupuesto se actualizó correctamente.',
         [{ text: 'Listo', onPress: () => router.back() }],

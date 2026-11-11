@@ -3,7 +3,7 @@ import * as Crypto from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/Input';
 import { Screen } from '@/components/ui/Screen';
 import { useCV } from '@/context/CVContext';
 import { allSkills } from '@/data/offers';
+import { showAlert } from '@/lib/alert';
 import { colors, radius, typography } from '@/theme';
 import type { CVData } from '@/types';
 
@@ -36,6 +37,29 @@ const EMPTY_EXPERIENCE = { role: '', company: '', start: '', end: '', descriptio
 const EMPTY_EDUCATION = { program: '', institution: '', start: '', end: '', detail: '' };
 
 export default function CVEditorScreen() {
+  const { isLoaded } = useCV();
+
+  // Al abrir la pantalla por enlace directo (o recargar en web) el CV todavía
+  // no está cargado; sin esto el borrador se inicializaría vacío.
+  if (!isLoaded) {
+    return (
+      <View style={styles.screen}>
+        <AppHeader
+          title="Editar hoja de vida"
+          eyebrow="Perfil profesional"
+          onBack={() => router.back()}
+        />
+        <View style={styles.loading}>
+          <ActivityIndicator color={colors.navy} />
+        </View>
+      </View>
+    );
+  }
+
+  return <CVEditor />;
+}
+
+function CVEditor() {
   const { section } = useLocalSearchParams<{ section?: string }>();
   const { cv, updateCV } = useCV();
   const initialTab = TABS.some((tab) => tab.key === section) ? (section as Tab) : 'profile';
@@ -49,7 +73,7 @@ export default function CVEditorScreen() {
 
   const save = () => {
     updateCV(draft);
-    Alert.alert('Cambios guardados', 'Tu hoja de vida se actualizó correctamente.', [
+    showAlert('Cambios guardados', 'Tu hoja de vida se actualizó correctamente.', [
       { text: 'Seguir editando', style: 'cancel' },
       { text: 'Volver', onPress: () => router.back() },
     ]);
@@ -57,7 +81,7 @@ export default function CVEditorScreen() {
 
   const addExperience = () => {
     if (!experience.role.trim() || !experience.company.trim()) {
-      Alert.alert('Faltan datos', 'Escribe el cargo y la empresa u organización.');
+      showAlert('Faltan datos', 'Escribe el cargo y la empresa u organización.');
       return;
     }
     patch({
@@ -71,7 +95,7 @@ export default function CVEditorScreen() {
 
   const addEducation = () => {
     if (!education.program.trim() || !education.institution.trim()) {
-      Alert.alert('Faltan datos', 'Escribe el programa y la institución.');
+      showAlert('Faltan datos', 'Escribe el programa y la institución.');
       return;
     }
     patch({
@@ -410,6 +434,11 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
+  },
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
     gap: 16,

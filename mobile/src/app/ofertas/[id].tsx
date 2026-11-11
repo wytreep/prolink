@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Badge } from '@/components/ui/Badge';
@@ -17,6 +17,7 @@ import {
   matchedSkills,
   missingSkills,
 } from '@/data/offers';
+import { showAlert } from '@/lib/alert';
 import { formatCOP, formatDate } from '@/lib/format';
 import { colors, radius, shadow, typography } from '@/theme';
 
@@ -50,7 +51,7 @@ export default function OfferDetailScreen() {
   const saved = isSaved(offer.id);
 
   const handleApply = () => {
-    Alert.alert(
+    showAlert(
       'Confirmar postulación',
       `Vas a postularte a ${offer.title} en ${offer.company}. Tu hoja de vida se compartirá con la empresa.`,
       [
@@ -60,7 +61,7 @@ export default function OfferDetailScreen() {
           onPress: () => {
             const created = applyToOffer(offer, match);
             if (created) {
-              Alert.alert(
+              showAlert(
                 '¡Postulación enviada!',
                 'Puedes seguir el estado en la sección Mis postulaciones.',
                 [

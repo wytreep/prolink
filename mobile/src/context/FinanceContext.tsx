@@ -393,12 +393,10 @@ function mergeServerTransactions(
   month: string,
 ): Transaction[] {
   const fromServer = serverTransactions.map(mapApiTransaction);
-  const serverIds = new Set(fromServer.map((transaction) => transaction.clientId));
   const localOnly = previous.filter(
     (transaction) =>
       transaction.pending ||
-      transaction.date.slice(0, 7) !== month ||
-      !serverIds.has(transaction.clientId),
+      transaction.date.slice(0, 7) !== month,
   );
   const merged = new Map<string, Transaction>();
   for (const transaction of localOnly) merged.set(transaction.clientId, transaction);

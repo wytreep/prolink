@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import { login, register } from '../controllers/auth.controller';
 import { createTransaction, listTransactions, monthlySummary, syncTransactions } from '../controllers/finance.controller';
 import { requireAuth } from '../middleware/auth';
@@ -6,7 +7,10 @@ import { asyncHandler } from '../utils/asyncHandler';
 
 export const api = Router();
 
-api.get('/health', (_req, res) => res.json({ status: 'ok' }));
+api.get('/health', (_req, res) => {
+  const dbUp = mongoose.connection.readyState === 1;
+  res.status(dbUp ? 200 : 503).json({ status: dbUp ? 'ok' : 'degraded', db: dbUp ? 'up' : 'down' });
+});
 api.post('/auth/register', asyncHandler(register));
 api.post('/auth/login', asyncHandler(login));
 

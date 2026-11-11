@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BucketRow } from '@/components/BucketCard';
@@ -13,6 +13,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { EmptyState, Screen, SectionHeader } from '@/components/ui/Screen';
 import { useAuth } from '@/context/AuthContext';
 import { useFinance } from '@/context/FinanceContext';
+import { showAlert } from '@/lib/alert';
 import {
   formatCOP,
   isCurrentMonth,
@@ -49,7 +50,7 @@ export default function FinanceScreen() {
   const recent = monthTransactions.slice(0, 5);
 
   const handleSample = () => {
-    Alert.alert(
+    showAlert(
       'Cargar datos de ejemplo',
       'Se agregarán ingresos y gastos de ejemplo a este mes para que puedas probar la regla 50/30/20.',
       [

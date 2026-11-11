@@ -134,6 +134,8 @@ Docente: **Leidy Johanna Carvajal** · Institución Universitaria Antonio José 
 - [Taller 1 — Sprint 0, Requerimientos y Diseño de Software (PDF)](docs/Taller1_ProLink.pdf)
 - [Propuesta de proyecto, formato APA 7 (DOCX)](docs/ProLink_Propuesta_APA7.docx)
 - [ADR-0001 — Base de datos única](docs/adr/0001-mongodb-como-base-de-datos-unica.md)
+- [Guía técnica y glosario del código](docs/GUIA_PROYECTO.md)
+- [Guía de presentación y demo](docs/GUIA_PRESENTACION.md)
 - [App móvil — instalación, modo demo y conexión con la API](mobile/README.md)
 - Gestión del backlog: Jira, proyecto **PRL**
 

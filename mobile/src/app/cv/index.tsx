@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
-import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppHeader, HeaderIconButton } from '@/components/ui/AppHeader';
 import { Button } from '@/components/ui/Button';
@@ -12,6 +12,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { EmptyState, Screen, SectionHeader } from '@/components/ui/Screen';
 import { useCV } from '@/context/CVContext';
 import { interviewTips } from '@/data/demo';
+import { showAlert } from '@/lib/alert';
 import { initials } from '@/lib/format';
 import { colors, radius, typography } from '@/theme';
 import type { CVData } from '@/types';
@@ -42,7 +43,7 @@ export default function CVScreen() {
       const pdfUri = await renamePdf(uri, cv.fullName);
 
       if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert('Hoja de vida generada', `El archivo quedó en: ${pdfUri}`);
+        showAlert('Hoja de vida generada', `El archivo quedó en: ${pdfUri}`);
         return;
       }
 
@@ -53,7 +54,7 @@ export default function CVScreen() {
           : { mimeType: 'application/pdf', dialogTitle: 'Compartir hoja de vida' },
       );
     } catch {
-      Alert.alert(
+      showAlert(
         'No pudimos generar el PDF',
         'Revisa que tu dispositivo tenga espacio disponible e inténtalo de nuevo.',
       );
@@ -279,7 +280,6 @@ function printHtmlOnWeb(html: string): Promise<void> {
   frame.style.width = '0';
   frame.style.height = '0';
   frame.style.border = '0';
-  frame.style.visibility = 'hidden';
   document.body.appendChild(frame);
 
   const frameWindow = frame.contentWindow;

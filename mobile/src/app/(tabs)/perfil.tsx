@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppHeader, HeaderIconButton } from '@/components/ui/AppHeader';
 import { Badge } from '@/components/ui/Badge';
@@ -12,6 +12,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useCV } from '@/context/CVContext';
 import { useFinance } from '@/context/FinanceContext';
 import { useOffers } from '@/context/OffersContext';
+import { showAlert } from '@/lib/alert';
 import { API_BASE_URL } from '@/lib/api';
 import { initials } from '@/lib/format';
 import { colors, radius, typography } from '@/theme';
@@ -23,7 +24,7 @@ export default function ProfileScreen() {
   const { pendingCount, isOffline } = useFinance();
 
   const handleSignOut = () => {
-    Alert.alert(
+    showAlert(
       'Cerrar sesión',
       'Tus datos locales seguirán guardados en este dispositivo. Podrás volver a entrar cuando quieras.',
       [

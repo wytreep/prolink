@@ -2,7 +2,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -22,6 +21,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Screen, SectionHeader } from '@/components/ui/Screen';
 import { useAuth } from '@/context/AuthContext';
 import { useFinance } from '@/context/FinanceContext';
+import { showAlert } from '@/lib/alert';
 import {
   formatAmountInput,
   formatCOP,
@@ -100,7 +100,7 @@ export default function GoalsScreen() {
     setInitial(0);
     setDeadline('');
     setShowForm(false);
-    Alert.alert('Meta creada', 'Ya puedes aportar a tu meta desde esta pantalla.');
+    showAlert('Meta creada', 'Ya puedes aportar a tu meta desde esta pantalla.');
   };
 
   const toggleContribution = (goal: Goal) => {
@@ -132,7 +132,7 @@ export default function GoalsScreen() {
     setContributionError(null);
 
     if (amount >= remaining) {
-      Alert.alert(
+      showAlert(
         '¡Meta cumplida!',
         `Completaste "${goal.name}". Puedes crear una nueva meta o seguir ahorrando.`,
       );
@@ -140,7 +140,7 @@ export default function GoalsScreen() {
   };
 
   const handleDelete = (goal: Goal) => {
-    Alert.alert(
+    showAlert(
       'Eliminar meta',
       `Se eliminará "${goal.name}" y su registro de ahorro de este dispositivo.`,
       [
