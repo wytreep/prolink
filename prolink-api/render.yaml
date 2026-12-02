@@ -8,7 +8,9 @@ services:
     plan: free
     region: oregon
     rootDir: prolink-api
-    buildCommand: npm ci && npm run build
+    # --include=dev es obligatorio: con NODE_ENV=production, npm ci omite
+    # typescript y @types/*, y el build falla con TS7016 / TS2591.
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/v1/health
     autoDeploy: true

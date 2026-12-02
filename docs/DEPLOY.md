@@ -72,6 +72,9 @@ Expo / APK  ──HTTPS──▶  Render (prolink-api)  ──TLS──▶  Atla
 1. Render Dashboard → **New** → **Blueprint**.
 2. Conectar el repositorio `wytreep/prolink`.
 3. Render detecta `prolink-api/render.yaml` y propone el servicio `prolink-api`.
+   Si creas el servicio a mano, el **Build Command** debe ser
+   `npm ci --include=dev && npm run build`: sin `--include=dev`, npm omite
+   `typescript` y `@types/*` porque `NODE_ENV=production`.
 4. Completar las variables marcadas como secretas:
    - `MONGODB_URI` → cadena de Atlas del paso 1.
    - `JWT_SECRET` → generar con:
@@ -225,6 +228,7 @@ Si un job falla, el PR queda marcado en rojo y no se mergea.
 | `MongooseServerSelectionError` | Cluster pausado | Reanudar el cluster en Atlas |
 | `JWT_SECRET debe tener al menos 32 caracteres` | Variable vacía o corta | Regenerar el secreto |
 | `ERR_ERL_UNEXPECTED_X_FORWARDED_FOR` | Falta `trust proxy` | Ya resuelto en `app.ts` cuando `NODE_ENV=production` |
+| `TS7016: Could not find a declaration file for module 'express'` | `npm ci` omitió las `devDependencies` por `NODE_ENV=production` | Build Command debe ser `npm ci --include=dev && npm run build` |
 | La app no conecta en el APK | URL con `localhost` o sin `/api/v1` | Corregir `EXPO_PUBLIC_API_URL` y rebuild |
 | Primera petición tarda 30 s | Servicio free dormido | Abrir la app antes de la demo o subir de plan |
 | `Cannot find module '@expo/env'` | Bug de `expo-doctor` 1.21.7 | Usar `expo-doctor@1.21.6` |
