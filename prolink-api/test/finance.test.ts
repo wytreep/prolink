@@ -200,9 +200,10 @@ describe('finanzas', () => {
       assert.equal(res.body.month, MONTH);
       assert.equal(res.body.incomeCop, 1_000_000);
 
+      type BucketRow = { bucket: string; targetCop: number; spentCop: number; remainingCop: number; status: string };
       const by = Object.fromEntries(
-        (res.body.buckets as Array<{ bucket: string }>).map((b) => [b.bucket, b]),
-      ) as Record<string, { targetCop: number; spentCop: number; remainingCop: number; status: string }>;
+        (res.body.buckets as BucketRow[]).map((b) => [b.bucket, b]),
+      ) as Record<string, BucketRow>;
 
       assert.equal(by.needs?.targetCop, 500_000);
       assert.equal(by.needs?.spentCop, 300_000);
