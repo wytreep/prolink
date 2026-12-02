@@ -1,25 +1,8 @@
 import type { Request, Response } from 'express';
 import { Types } from 'mongoose';
-import { z } from 'zod';
 import { Transaction, type Bucket } from '../models/Transaction';
+import { batchInput, monthQuery, txInput } from '../schemas/finance';
 import { buildSummary, monthRange } from '../services/budget.service';
-
-const txInput = z
-  .object({
-    clientId: z.string().uuid(),
-    type: z.enum(['income', 'expense']),
-    bucket: z.enum(['needs', 'wants', 'savings']).optional(),
-    amountCop: z.number().int().positive().max(10_000_000_000),
-    description: z.string().trim().min(1).max(120),
-    date: z.coerce.date(),
-  })
-  .refine((t) => (t.type === 'expense' ? t.bucket !== undefined : t.bucket === undefined), {
-    message: 'Los gastos requieren bucket; los ingresos no lo admiten',
-    path: ['bucket'],
-  });
-
-const batchInput = z.object({ transactions: z.array(txInput).min(1).max(100) });
-const monthQuery = z.object({ month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/) });
 
 const uid = (res: Response): Types.ObjectId => new Types.ObjectId(res.locals.userId as string);
 

@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.local
+*.log
+
+# Artefactos que nunca se versionan
+*.zip
+*.tar.gz
+*.apk
+*.aab
+backups/

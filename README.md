@@ -137,6 +137,7 @@ Docente: **Leidy Johanna Carvajal** · Institución Universitaria Antonio José 
 - [Guía técnica y glosario del código](docs/GUIA_PROYECTO.md)
 - [Guía de presentación y demo](docs/GUIA_PRESENTACION.md)
 - [Guion para 4 expositores con el código clave](docs/GUION_4_EXPOSITORES.md)
+- [Guía de despliegue: Render, Atlas y APK](docs/DEPLOY.md)
 - [App móvil — instalación, modo demo y conexión con la API](mobile/README.md)
 - Gestión del backlog: Jira, proyecto **PRL**
 
