@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
 
 import { defaultCV } from '@/data/demo';
+import { isSeededCV } from '@/lib/cv';
 import { readJSON, writeJSON } from '@/lib/storage';
 import type { CVData } from '@/types';
 import { useAuth } from './AuthContext';
@@ -28,7 +29,11 @@ export function CVProvider({ children }: PropsWithChildren) {
     (async () => {
       const stored = await readJSON<CVData | null>(storageKey, null);
       if (!active) return;
-      setCv(stored ?? defaultCV(user?.name ?? '', user?.email ?? '', isDemo));
+      const fallback = defaultCV(user?.name ?? '', user?.email ?? '', isDemo);
+      // Los usuarios reales de versiones anteriores recibieron un CV de ejemplo
+      // que nunca llenaron: se limpia una sola vez al cargar.
+      const next = stored && !isDemo && isSeededCV(stored) ? fallback : (stored ?? fallback);
+      setCv(next);
       setLoadedKey(storageKey);
     })();
     return () => {
