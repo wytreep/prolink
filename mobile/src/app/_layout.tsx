@@ -8,11 +8,20 @@ import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { CVProvider } from '@/context/CVContext';
 import { FinanceProvider } from '@/context/FinanceContext';
 import { OffersProvider } from '@/context/OffersContext';
+import { api } from '@/lib/api';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {
   // La splash puede ya estar oculta en recargas de desarrollo.
 });
+
+/** Despierta la API (plan free de Render) mientras el usuario se autentica. */
+function ApiWarmup() {
+  useEffect(() => {
+    void api.health().catch(() => {});
+  }, []);
+  return null;
+}
 
 function SplashController() {
   const { isLoading } = useAuth();
@@ -61,6 +70,7 @@ export default function RootLayout() {
           <OffersProvider>
             <FinanceProvider>
               <SplashController />
+              <ApiWarmup />
               <StatusBar style="light" />
               <RootNavigator />
             </FinanceProvider>

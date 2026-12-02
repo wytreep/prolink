@@ -48,9 +48,15 @@ type RequestOptions = {
   timeoutMs?: number;
 };
 
+/**
+ * El plan free de Render duerme el servicio y la primera peticion puede tardar
+ * ~30-50 s en despertar. Un timeout corto hacia que el login fallara en el APK.
+ */
+const DEFAULT_TIMEOUT_MS = 45_000;
+
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? 12000);
+  const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       method: options.method ?? 'GET',
@@ -79,10 +85,13 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (error instanceof Error && error.name === 'AbortError') {
-      throw new ApiError('El servidor tardó demasiado en responder.', 0);
+      throw new ApiError(
+        'El servidor está tardando. Si es la primera vez del día puede estar despertando: espera unos segundos e intenta de nuevo.',
+        0,
+      );
     }
     throw new ApiError(
-      'No hay conexión con el servidor. Revisa tu red o usa el modo demo.',
+      'No hay conexión con el servidor. Revisa tu red o espera unos segundos e intenta de nuevo.',
       0,
     );
   } finally {
@@ -132,7 +141,7 @@ export const api = {
   },
 
   health(): Promise<{ status: string }> {
-    return request<{ status: string }>('/health', { timeoutMs: 5000 });
+    return request<{ status: string }>('/health', { timeoutMs: 20_000 });
   },
 };
 
