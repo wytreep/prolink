@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { batchInput, monthQuery, txInput } from '../src/schemas/finance';
+import { monthRange } from '../src/services/budget.service';
 
 const CLIENT_ID = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
 
@@ -71,6 +72,17 @@ test('acepta fecha ISO y la convierte a Date', () => {
   const parsed = txInput.parse(income);
   assert.ok(parsed.date instanceof Date);
   assert.equal(parsed.date.toISOString().slice(0, 10), '2026-12-01');
+});
+
+test('una fecha sin hora se interpreta al mediodia de Colombia', () => {
+  const parsed = txInput.parse({ ...income, date: '2026-12-01' });
+  assert.equal(parsed.date.toISOString(), '2026-12-01T17:00:00.000Z');
+});
+
+test('una fecha sin hora cae dentro del mes correcto', () => {
+  const parsed = txInput.parse({ ...income, date: '2026-12-01' });
+  const { start, end } = monthRange('2026-12');
+  assert.ok(parsed.date >= start && parsed.date < end);
 });
 
 test('rechaza lote vacio', () => {
