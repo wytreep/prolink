@@ -1,5 +1,6 @@
 import * as Crypto from 'expo-crypto';
 
+import { emptyCV, SEEDED_CITY, SEEDED_HEADLINE, SEEDED_SUMMARY } from '@/lib/cv';
 import type { Application, CVData, Goal, Transaction } from '@/types';
 
 function dateInMonth(month: string, day: number): string {
@@ -166,37 +167,35 @@ const DEFAULT_SKILLS = [
 ];
 
 export function defaultCV(name: string, email: string, isDemo: boolean): CVData {
+  if (!isDemo) return emptyCV(name, email);
   return {
     fullName: name,
-    headline: 'Ingeniería de Sistemas · 8vo semestre',
+    headline: SEEDED_HEADLINE,
     email,
-    phone: isDemo ? '+57 300 123 4567' : '',
-    city: 'Cali, Colombia',
-    summary:
-      'Estudiante de Ingeniería de Sistemas interesada en desarrollo de producto, experiencia de usuario y análisis de datos. Busco mi primera práctica para aportar en equipos ágiles y seguir aprendiendo.',
+    phone: '+57 300 123 4567',
+    city: SEEDED_CITY,
+    summary: SEEDED_SUMMARY,
     skills: DEFAULT_SKILLS,
-    experience: isDemo
-      ? [
-          {
-            id: Crypto.randomUUID(),
-            role: 'Monitora de programación',
-            company: 'UNIAJC',
-            start: '2025-02',
-            end: 'Actualidad',
-            description:
-              'Acompañamiento a estudiantes en fundamentos de programación y resolución de ejercicios en Python y JavaScript.',
-          },
-          {
-            id: Crypto.randomUUID(),
-            role: 'Desarrolladora freelance',
-            company: 'Proyectos independientes',
-            start: '2025-06',
-            end: '2025-12',
-            description:
-              'Construcción de landing pages y prototipos funcionales para pequeños emprendimientos locales.',
-          },
-        ]
-      : [],
+    experience: [
+      {
+        id: Crypto.randomUUID(),
+        role: 'Monitora de programación',
+        company: 'UNIAJC',
+        start: '2025-02',
+        end: 'Actualidad',
+        description:
+          'Acompañamiento a estudiantes en fundamentos de programación y resolución de ejercicios en Python y JavaScript.',
+      },
+      {
+        id: Crypto.randomUUID(),
+        role: 'Desarrolladora freelance',
+        company: 'Proyectos independientes',
+        start: '2025-06',
+        end: '2025-12',
+        description:
+          'Construcción de landing pages y prototipos funcionales para pequeños emprendimientos locales.',
+      },
+    ],
     education: [
       {
         id: Crypto.randomUUID(),

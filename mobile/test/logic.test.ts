@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildLocalSummary, buildSummary, computeTargets } from '../src/lib/budget';
+import { emptyCV, isSeededCV, SEEDED_CITY, SEEDED_HEADLINE, SEEDED_SUMMARY } from '../src/lib/cv';
 import {
   currentMonth,
   formatCOP,
@@ -130,4 +131,50 @@ test('matchedSkills y missingSkills separan correctamente', () => {
   const o = offer(['React', 'Node.js', 'SQL']);
   assert.deepEqual(matchedSkills(o, ['react']), ['React']);
   assert.deepEqual(missingSkills(o, ['react']), ['Node.js', 'SQL']);
+});
+
+// ---------- hoja de vida ----------
+
+test('un usuario nuevo empieza con la hoja de vida vacia', () => {
+  const cv = emptyCV('Juan Perez', 'juan@uniajc.edu.co');
+  assert.equal(cv.fullName, 'Juan Perez');
+  assert.equal(cv.email, 'juan@uniajc.edu.co');
+  assert.equal(cv.headline, '');
+  assert.equal(cv.phone, '');
+  assert.equal(cv.city, '');
+  assert.equal(cv.summary, '');
+  assert.deepEqual(cv.skills, []);
+  assert.deepEqual(cv.experience, []);
+  assert.deepEqual(cv.education, []);
+});
+
+test('detecta el CV de ejemplo sembrado en cuentas reales', () => {
+  const seeded = {
+    ...emptyCV('x', 'x@x.co'),
+    headline: SEEDED_HEADLINE,
+    city: SEEDED_CITY,
+    summary: SEEDED_SUMMARY,
+  };
+  assert.equal(isSeededCV(seeded), true);
+});
+
+test('no confunde un CV editado con el de ejemplo', () => {
+  const cv = { ...emptyCV('x', 'x@x.co'), headline: 'Desarrollador junior', summary: 'Mi resumen propio.' };
+  assert.equal(isSeededCV(cv), false);
+});
+
+test('un CV vacio solo cumple el correo y el nombre', () => {
+  const cv = emptyCV('Juan Perez', 'juan@uniajc.edu.co');
+  const checks = [
+    cv.fullName.trim().length > 2,
+    cv.headline.trim().length > 3,
+    /\S+@\S+\.\S+/.test(cv.email),
+    cv.phone.trim().length >= 7,
+    cv.city.trim().length > 2,
+    cv.summary.trim().length >= 40,
+    cv.skills.length >= 3,
+    cv.experience.length > 0,
+    cv.education.length > 0,
+  ];
+  assert.equal(checks.filter(Boolean).length, 2);
 });
