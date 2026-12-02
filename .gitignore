@@ -8,4 +8,5 @@ node_modules/
 *.tar.gz
 *.apk
 *.aab
+*.mp4
 backups/

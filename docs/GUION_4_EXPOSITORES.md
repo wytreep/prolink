@@ -24,18 +24,21 @@
 ## 2. Antes de empezar (10 minutos antes)
 
 ```powershell
-# Terminal 1 — API
+# Salud de la API en producción (hazlo 5 minutos antes)
+Invoke-RestMethod https://prolink-api-gr9r.onrender.com/api/v1/health
+
+# Solo si no hay internet en el aula: API local
 cd prolink-api
-npm run check:db      # debe decir: conexión establecida
 npm run dev
 
-# Terminal 2 — App
+# App
 cd mobile
 npx expo start -c
 ```
 
-- [ ] `http://localhost:4000/api/v1/health` responde `{"status":"ok","db":"up"}`.
-- [ ] La app abre en `http://localhost:8081` (web) o en Expo Go (celular).
+- [ ] `https://prolink-api-gr9r.onrender.com/api/v1/health` responde `{"status":"ok","db":"up"}`.
+- [ ] Si usas la API local, `http://localhost:4000/api/v1/health` responde igual.
+- [ ] La app abre en el APK instalado, en Expo Go o en `http://localhost:8081` (web).
 - [ ] Cuenta real lista: `edwin@test.com` / `Clave12345`.
 - [ ] **Sembrar la cuenta real antes de presentar:** iniciar sesión y pulsar **“Cargar datos de ejemplo”** una sola vez en Finanzas. Así la demo de finanzas arranca con datos y sin esperas.
 - [ ] Modo demo probado (ofertas, CV, postulación).
@@ -313,6 +316,8 @@ Si la pregunta es de otra área, la persona la redirige: “Eso lo hizo mi compa
 
 | Si falla… | Qué hace | Quién |
 |---|---|---|
+| El APK no está listo | Abre Expo Go con el QR del proyecto | 2 |
+| Render duerme | Espera una vez (~30 s) o pasa a modo demo | 4 |
 | Atlas o la API | Pasa a modo demo y muestra `/health` con `db: down` | 4 |
 | La sincronización | Explica el badge y el `clientId`; sigue con el cierre | 4 |
 | Expo Go o el celular | Abre `http://localhost:8081` | 2 |

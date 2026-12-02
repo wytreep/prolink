@@ -10,29 +10,28 @@
 
 Marca cada punto antes de empezar:
 
-- [ ] API levantada: `http://localhost:4000/api/v1/health` responde `{"status":"ok","db":"up"}`.
-- [ ] `npm run check:db` (en `prolink-api`) confirma conexión a Atlas.
-- [ ] La IP pública actual está autorizada en **Atlas → Security → Network Access**.
-- [ ] Expo levantado y el celular conectado, o la versión web abierta en `http://localhost:8081`.
-- [ ] Modo demo probado de principio a fin.
-- [ ] Cuenta real probada (`edwin@test.com` / `Clave12345`) o una cuenta propia.
+- [ ] API en producción responde: `Invoke-RestMethod https://prolink-api-gr9r.onrender.com/api/v1/health` → `{"status":"ok","db":"up"}`.
+- [ ] Abriste la API 5 minutos antes: el plan free duerme y la primera petición tarda ~30 s.
+- [ ] APK instalado en el celular **o** Expo Go con el QR de respaldo listo.
+- [ ] Modo demo probado de principio a fin (funciona sin red).
+- [ ] Cuenta real probada (`edwin@test.com` / `Clave12345`) contra la API de producción.
 - [ ] Notificaciones del celular y del PC silenciadas.
 - [ ] Tienes abierta esta guía y, si te preguntan por el código, `GUIA_PROYECTO.md`.
-- [ ] Plan B listo: capturas o video corto de la demo por si falla la red.
+- [ ] Plan B listo: capturas, video corto o la app en modo demo.
 
 Comandos útiles:
 
 ```powershell
-# API
+# Salud de la API en producción
+Invoke-RestMethod https://prolink-api-gr9r.onrender.com/api/v1/health
+
+# API local (solo si no hay internet)
 cd prolink-api
 npm run dev
 
 # App
 cd mobile
 npx expo start -c
-
-# Salud de la API
-Invoke-RestMethod http://localhost:4000/api/v1/health
 ```
 
 ---
@@ -171,6 +170,9 @@ No leas línea por línea. Abre estos archivos y señala:
 
 | Si falla… | Qué haces | Qué dices |
 |---|---|---|
+| El APK no está instalado o el build no terminó | Abres **Expo Go** con el QR del proyecto o la versión web | “Es la misma app; Expo Go carga el bundle de desarrollo.” |
+| El servicio de Render duerme | Esperas una vez (~30 s) o pasas a modo demo | “El plan gratuito suspende el servicio por inactividad; la app no depende de él para funcionar.” |
+| No hay internet en el aula | Modo demo | “Empleabilidad y hoja de vida son locales; las finanzas guardan pendientes y sincronizan después.” |
 | Atlas o la API | Muestras `/health` con `db: down` y pasas a modo demo | “La app está diseñada para seguir funcionando sin red; el modo demo usa datos locales.” |
 | Expo Go o el celular | Abres la versión web en `http://localhost:8081` | “El mismo bundle de React Native corre en web para revisión rápida; las confirmaciones y la postulación también funcionan.” |
 | El PDF en web | Explicas que en web se abre el diálogo de impresión y eliges “Guardar como PDF” | “En el celular el PDF se genera con `expo-print` y se comparte con la hoja del sistema; en web se usa la impresión del navegador.” |
@@ -251,37 +253,79 @@ Frases de transición:
 
 ## 8. Cierre de 30 segundos
 
-> “ProLink demuestra un flujo completo: el estudiante encuentra una oferta, mide su compatibilidad, postula, actualiza su hoja de vida y organiza su auxilio con la regla 50/30/20. La app funciona incluso sin red y el backend usa autenticación real con MongoDB Atlas. Lo siguiente es llevar ofertas, postulaciones y CV al servidor y agregar pruebas E2E.”
+> “ProLink demuestra un flujo completo: el estudiante encuentra una oferta, mide su compatibilidad, postula, actualiza su hoja de vida y organiza su auxilio con la regla 50/30/20. La app funciona incluso sin red y el backend usa autenticación real con MongoDB Atlas. Lo siguiente es llevar ofertas, postulaciones y CV al servidor y agregar pruebas E2E de interfaz.”
 
 ---
 
 ## 9. Estado verificado de la entrega
 
-Pruebas ejecutadas el **11 de noviembre de 2026**:
+Pruebas ejecutadas el **2 de diciembre de 2026** contra la API desplegada:
 
 | Qué se probó | Resultado |
 |---|---|
-| `prolink-api`: `npm run typecheck` | Sin errores |
-| `prolink-api`: `npm test` | 4/4 pruebas OK |
-| `prolink-api`: `npm run check:db` | Conexión a Atlas OK (IPv4) |
+| API en producción | `https://prolink-api-gr9r.onrender.com/api/v1` |
 | `GET /api/v1/health` | `{"status":"ok","db":"up"}` |
-| Login real (`edwin@test.com`) | OK |
-| `GET /finance/summary?month=2026-11` | OK |
-| `POST /finance/transactions` | OK |
-| Regla 50/30/20 con ingreso de $1.000.000 | 500.000 / 300.000 / 200.000 (suma exacta) |
-| `POST /finance/transactions/sync` repetido | `created=1`, luego `duplicates=1` (idempotente) |
-| Validaciones | 400 con monto 0 y con mes inválido; 401 sin token |
-| App web: login, ofertas, búsqueda, postulación | OK |
-| App web: edición de CV y guardado | OK |
-| App web: registrar movimiento contra la API | OK |
-| Cola offline desde la UI | Se guarda `pending: true`, badge de pendientes y sincroniza al volver la API |
-| `mobile`: `npx tsc --noEmit` | Sin errores |
-| `mobile`: `npx expo lint` | Sin errores |
-| `mobile`: `npx expo-doctor` | 20/20 |
-| `mobile`: `npx expo export --platform android` | Exportación OK |
-| Limpieza | Sin usuarios ni movimientos de prueba en la base |
+| Login real contra producción | OK |
+| `scripts/e2e-api.ps1` (20 casos) | **20/20** |
+| `prolink-api`: `npm test` | **35/35** |
+| `prolink-api`: `npm run typecheck` | Sin errores |
+| `prolink-api`: `npm run build` | Genera `dist/server.js` |
+| `mobile`: `npm test` | **19/19** |
+| `mobile`: `npm run typecheck` | Sin errores |
+| `mobile`: `npm run lint` | Sin errores |
+| CI de GitHub Actions | Jobs `api` y `mobile` en verde |
+| Regla 50/30/20 con $2.050.000 | 1.025.000 / 615.000 / 410.000 |
+| Sync repetido con el mismo `clientId` | `created=1`, luego `duplicates=1` |
+| Validaciones | 400 con monto 0, mes inválido y lote de 101; 401 sin token |
+| Aislamiento entre usuarios | El usuario B no ve los movimientos del usuario A |
+
+**Total: 74 pruebas automatizadas** (20 E2E + 35 API + 19 cliente).
+
+Detalle y cómo reproducirlas: [`PRUEBAS_E2E.md`](./PRUEBAS_E2E.md).
 
 > Si `npx expo-doctor` falla con `Cannot find module '@expo/env'`, es un problema del paquete descargado por `npx`. Ejecutar `npx --yes expo-doctor@1.21.6`.
+
+---
+
+## 10. Demo de respaldo
+
+Si el APK o el despliegue no están listos, la demo se hace igual. Hay cinco
+niveles: usa el más alto que funcione.
+
+| Nivel | Requisito | Qué muestras |
+|---|---|---|
+| 1 | APK instalado | La app real contra la API de producción |
+| 2 | Expo Go + QR | El mismo código, sin instalar APK |
+| 3 | Navegador (`npx expo start --web`) | El mismo bundle en web |
+| 4 | Modo demo | Datos locales, sin red ni API |
+| 5 | Video de 2 minutos | Todo el flujo grabado |
+
+### Guion de 2 minutos (nivel 4)
+
+| Tiempo | Qué haces | Qué dices |
+|---|---|---|
+| 0:00 | Login → **Explorar la app en modo demo** | “El modo demo usa datos locales; no depende de la red.” |
+| 0:15 | Ofertas → buscar `frontend` → abrir una | “El match combina el perfil universitario con las habilidades del CV.” |
+| 0:45 | Postularse → Mis postulaciones | “No se puede postular dos veces; el estado queda guardado.” |
+| 1:05 | Perfil → Mi hoja de vida → PDF | “La completitud usa 9 verificaciones y el PDF se genera en el dispositivo.” |
+| 1:30 | Finanzas → resumen 50/30/20 → nuevo gasto | “El ingreso se reparte 50/30/20 y el ahorro absorbe el residuo.” |
+| 1:50 | Cierre | “Funciona sin red; el backend real tiene auth, Atlas y sync idempotente.” |
+
+### Cómo grabar el video de respaldo
+
+```powershell
+cd mobile
+npx expo start --web
+```
+
+1. Graba la pantalla con **Win+G** (Xbox Game Bar) o con el celular.
+2. Sigue el guion de 2 minutos, sin cortes ni ediciones.
+3. Guárdalo como `demo-respaldo.mp4` **fuera del repositorio** (los `.mp4` están ignorados).
+4. Llévalo en el celular y en el PC, y verifica que se reproduce sin internet.
+
+> Si el jurado pregunta por el backend, muestra `PRUEBAS_E2E.md`: 74 pruebas
+> automatizadas en verde, incluida la sincronización idempotente contra la API
+> real. Eso cubre lo que el video no muestra.
 
 ---
 
