@@ -1,0 +1,29 @@
+# Blueprint de Render para la API de ProLink.
+# Uso: Render Dashboard -> New -> Blueprint -> conectar el repositorio.
+# Las variables marcadas con sync: false se piden en el panel y no se versionan.
+services:
+  - type: web
+    name: prolink-api
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: prolink-api
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 1h
+      # Dominio del cliente web (por ejemplo la version web de Expo).
+      # Si se deja vacio, la API acepta cualquier origen (apps nativas no envian Origin).
+      - key: CORS_ORIGIN
+        sync: false
