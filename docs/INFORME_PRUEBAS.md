@@ -34,7 +34,7 @@ Se probaron las tres historias de usuario del proyecto. Las capturas muestran la
 
 ![Mis postulaciones](images/pruebas/04-postulacion.png)
 
-**Resultado:** la búsqueda, la compatibilidad y la postulación funcionan. La app no permite postularse dos veces a la misma oferta.
+**Resultado:** la búsqueda, la compatibilidad y la postulación funcionan. La postulación queda guardada y se puede consultar en “Mis postulaciones”.
 
 ---
 
@@ -74,7 +74,7 @@ Se probaron las tres historias de usuario del proyecto. Las capturas muestran la
 
 ![Gasto sin conexión](images/pruebas/09-offline.png)
 
-**4. Sincronización.** Al volver la conexión, el movimiento se envió y desapareció el aviso de pendiente.
+**4. Sincronización.** Al volver la conexión, la app mostró el aviso para sincronizar. Se envió el movimiento y desapareció el aviso de pendiente.
 
 ![Movimientos sincronizados](images/pruebas/10-sincronizado.png)
 
