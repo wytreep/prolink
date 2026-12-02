@@ -42,6 +42,17 @@
     ],
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "a7661603-acdd-475b-9137-12c3b0892065"
+      }
+    },
+    "owner": "wytreep"
   }
 }
