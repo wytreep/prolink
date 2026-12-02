@@ -74,11 +74,10 @@ desechables; se pueden borrar desde Atlas cuando ya no se necesiten.
 
 ## 3. Observaciones
 
-1. **Fecha sin hora.** La API acepta `date` en ISO completo. Si un cliente envía
-   solo `YYYY-MM-DD`, se interpreta como medianoche UTC y en hora Colombia cae
-   el día anterior; el movimiento aparece en el mes equivocado. La app móvil
-   siempre envía mediodía local (`todayAtNoonIso`), así que no le afecta. Se
-   recomienda normalizar la fecha en el servidor.
+1. **Fecha sin hora.** La API interpreta `YYYY-MM-DD` al mediodía de Colombia
+   (`2026-12-01` → `2026-12-01T17:00:00.000Z`), así que un movimiento con fecha
+   suelta cae en el mes correcto. La app envía ISO completo con mediodía local.
+   El arreglo está en la rama `edwin/fecha-solo-dia`.
 2. **Plan free de Render.** La primera petición tras 15 minutos de inactividad
    tarda ~30 s. Para la demo, abrir la app con anticipación.
 3. **Usuarios de prueba.** El script deja usuarios `qa.*` en `prolink_prod`.
