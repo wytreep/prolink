@@ -139,7 +139,8 @@ Docente: **Leidy Johanna Carvajal** · Institución Universitaria Antonio José 
 - [Guion para 4 expositores con el código clave](docs/GUION_4_EXPOSITORES.md)
 - [Guía de despliegue: Render, Atlas y APK](docs/DEPLOY.md)
 - [Registro de pruebas automatizadas](docs/PRUEBAS_E2E.md)
-- [Informe de pruebas con capturas](docs/INFORME_PRUEBAS.md)
+- [Informe de pruebas con capturas (Word)](docs/INFORME_PRUEBAS.docx)
+- [Informe de pruebas con capturas (Markdown)](docs/INFORME_PRUEBAS.md)
 - [App móvil — instalación, modo demo y conexión con la API](mobile/README.md)
 - Gestión del backlog: Jira, proyecto **PRL**
 
