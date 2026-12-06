@@ -10,6 +10,12 @@ const schema = z.object({
   JWT_EXPIRES_IN: z.string().default('1h'),
   /** Origenes permitidos separados por coma. Vacio = acepta cualquier origen. */
   CORS_ORIGIN: z.string().optional(),
+  /** Recuperacion de contrasena por correo. Sin SMTP, en desarrollo se muestra el codigo. */
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
 });
 
 export const env = schema.parse(process.env);

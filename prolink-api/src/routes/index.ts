@@ -8,6 +8,7 @@ import {
 } from '../controllers/application.controller';
 import { login, register } from '../controllers/auth.controller';
 import { createTransaction, listTransactions, monthlySummary, syncTransactions } from '../controllers/finance.controller';
+import { forgotPassword, resetPassword } from '../controllers/password-reset.controller';
 import { requireAuth, requireRole } from '../middleware/auth';
 import { asyncHandler } from '../utils/asyncHandler';
 
@@ -19,6 +20,8 @@ api.get('/health', (_req, res) => {
 });
 api.post('/auth/register', asyncHandler(register));
 api.post('/auth/login', asyncHandler(login));
+api.post('/auth/forgot-password', asyncHandler(forgotPassword));
+api.post('/auth/reset-password', asyncHandler(resetPassword));
 
 // Modulo Finanzas (EPIC-07) - todas las rutas protegidas
 api.use('/finance', requireAuth);

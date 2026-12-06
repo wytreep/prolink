@@ -85,6 +85,10 @@ Expo / APK  ──HTTPS──▶  Render (prolink-api)  ──TLS──▶  Atla
 
    - `CORS_ORIGIN` → solo si se publica la versión web (por ejemplo
      `https://prolink.expo.app`). Vacío para apps nativas.
+   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` y `MAIL_FROM` →
+     opcionales; habilitan el envío real del código de recuperación de
+     contraseña. Sin ellos, `/auth/forgot-password` responde `503` en
+     producción.
 5. **Apply**. El primer deploy tarda unos minutos.
 6. Copiar la URL pública, con forma `https://prolink-api.onrender.com`.
    Si el nombre ya está ocupado, Render pedirá otro; en ese caso hay que

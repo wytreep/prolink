@@ -12,6 +12,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useCV } from '@/context/CVContext';
 import { useFinance } from '@/context/FinanceContext';
 import { useOffers } from '@/context/OffersContext';
+import { getCompanyByName } from '@/data/offers';
 import { showAlert } from '@/lib/alert';
 import { API_BASE_URL } from '@/lib/api';
 import { roleOf } from '@/lib/auth';
@@ -24,6 +25,7 @@ export default function ProfileScreen() {
   const { cv, completeness } = useCV();
   const { applications, savedCount } = useOffers();
   const { isOffline } = useFinance();
+  const ownCompany = isCompany ? getCompanyByName(user?.company) : undefined;
 
   const handleSignOut = () => {
     showAlert(
@@ -131,12 +133,24 @@ export default function ProfileScreen() {
         <SectionHeader title={isCompany ? 'Mi empresa' : 'Mi actividad'} />
         <Card padded={false} style={styles.menu}>
           {isCompany ? (
-            <MenuItem
-              icon="people-outline"
-              label="Postulantes"
-              description="Estudiantes que se postularon a tus ofertas"
-              onPress={() => router.push('/empresa/postulantes')}
-            />
+            <>
+              {ownCompany ? (
+                <MenuItem
+                  icon="business-outline"
+                  label="Ficha de la empresa"
+                  description="Cómo ven los estudiantes a tu empresa"
+                  onPress={() =>
+                    router.push({ pathname: '/empresas/[id]', params: { id: ownCompany.id } })
+                  }
+                />
+              ) : null}
+              <MenuItem
+                icon="people-outline"
+                label="Postulantes"
+                description="Estudiantes que se postularon a tus ofertas"
+                onPress={() => router.push('/empresa/postulantes')}
+              />
+            </>
           ) : (
             <>
               <MenuItem

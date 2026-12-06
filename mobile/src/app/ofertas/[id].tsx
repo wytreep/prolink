@@ -95,7 +95,17 @@ export default function OfferDetailScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 130 }]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.companyHeader}>
+        <Pressable
+          accessibilityRole={company ? 'button' : undefined}
+          accessibilityLabel={company ? `Ver ficha de ${company.name}` : undefined}
+          disabled={!company}
+          onPress={() => {
+            if (company) {
+              router.push({ pathname: '/empresas/[id]', params: { id: company.id } });
+            }
+          }}
+          style={({ pressed }) => [styles.companyHeader, pressed && styles.pressed]}
+        >
           <View style={[styles.logo, { backgroundColor: offer.logoColor }]}>
             <Text style={styles.logoText}>{offer.initials}</Text>
           </View>
@@ -106,7 +116,7 @@ export default function OfferDetailScreen() {
             </Text>
           </View>
           {offer.featured ? <Badge label="Destacada" tone="orange" icon="star" /> : null}
-        </View>
+        </Pressable>
 
         <View>
           <Text style={styles.title}>{offer.title}</Text>
@@ -199,6 +209,16 @@ export default function OfferDetailScreen() {
               <Ionicons name="globe-outline" size={14} color={colors.blue} />
               <Text style={styles.website}>{company.website}</Text>
             </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() =>
+                router.push({ pathname: '/empresas/[id]', params: { id: company.id } })
+              }
+              style={({ pressed }) => [styles.companyLink, pressed && styles.pressed]}
+            >
+              <Text style={styles.companyLinkText}>Ver ficha completa</Text>
+              <Ionicons name="arrow-forward" size={14} color={colors.orangeDark} />
+            </Pressable>
           </Accordion>
         ) : null}
 
@@ -422,6 +442,21 @@ const styles = StyleSheet.create({
     ...typography.small,
     color: colors.blue,
     fontWeight: '600',
+  },
+  pressed: {
+    opacity: 0.75,
+  },
+  companyLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 5,
+    paddingVertical: 4,
+  },
+  companyLinkText: {
+    ...typography.small,
+    color: colors.orangeDark,
+    fontWeight: '800',
   },
   appliedBox: {
     flexDirection: 'row',

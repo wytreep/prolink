@@ -50,6 +50,8 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="ofertas/[id]" />
         <Stack.Screen name="ofertas/guardadas" />
+        <Stack.Screen name="empresas/[id]" />
+        <Stack.Screen name="empresa/postulantes" />
         <Stack.Screen name="postulaciones" />
         <Stack.Screen name="cv/index" />
         <Stack.Screen name="cv/editar" />

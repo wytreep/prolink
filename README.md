@@ -39,6 +39,8 @@ ProLink resuelve las tres necesidades desde una sola aplicación móvil.
 | **Finanzas** | Ingresos, gastos, presupuesto mensual con la regla **50/30/20**, metas de ahorro e historial. |
 | **Modo offline** | CV, ofertas guardadas y gastos pendientes disponibles sin conexión, con sincronización automática y sin duplicados. |
 | **Roles** | Cuenta de estudiante (busca y postula) o de empresa (recibe postulantes y mueve su estado). |
+| **Empresas** | Ficha de cada empresa con sector, sede, tamaño, sitio web y sus ofertas activas. |
+| **Acceso** | Registro, inicio de sesión y recuperación de contraseña con un código de 6 dígitos que vence a los 15 minutos. |
 
 ## 🧩 Módulos
 
