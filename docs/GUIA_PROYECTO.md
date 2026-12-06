@@ -124,6 +124,7 @@ Expo Router usa **enrutamiento basado en archivos**: cada archivo dentro de `src
 ```text
 src/app/login.tsx          →  /login
 src/app/ofertas/[id].tsx   →  /ofertas/:id
+src/app/empresas/[id].tsx  →  /empresas/:id
 src/app/(tabs)/index.tsx   →  /            (pestaña Inicio)
 src/app/(tabs)/finanzas.tsx→  /finanzas    (pestaña Finanzas)
 ```
@@ -366,6 +367,7 @@ Además, los providers están **por fuera del navegador** (`RootNavigator`). Eso
 <Stack.Protected guard={isAuthenticated}>
   <Stack.Screen name="(tabs)" />
   <Stack.Screen name="ofertas/[id]" />
+  <Stack.Screen name="empresas/[id]" />
   <Stack.Screen name="cv/index" />
   ...
 </Stack.Protected>
@@ -1382,8 +1384,10 @@ Si la IP del paso 1 es distinta a la que está en **Atlas → Security → Netwo
 - Registro, login, restauración de sesión y modo demo.
 - Dashboard con métricas reales del estado local.
 - Ofertas con búsqueda, filtros, guardado y detalle.
+- Ficha de empresa con sector, sede, equipo, sitio web y sus ofertas activas.
 - Postulaciones con seguimiento y prevención de duplicados.
 - Roles estudiante/empresa con permisos en la API y panel de postulantes para la empresa.
+- Recuperación de contraseña con código de 6 dígitos enviado por correo.
 - Hoja de vida editable, completitud y exportación a PDF.
 - Finanzas con API, resumen 50/30/20, metas, historial y modo offline.
 - Sincronización idempotente con `clientId`.

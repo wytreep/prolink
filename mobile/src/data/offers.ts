@@ -313,6 +313,17 @@ export function getCompany(id: string): Company | undefined {
   return companies.find((company) => company.id === id);
 }
 
+/** Ficha de la empresa a partir del nombre que se guarda en la cuenta. */
+export function getCompanyByName(name?: string): Company | undefined {
+  const target = name?.trim().toLowerCase();
+  if (!target) return undefined;
+  return companies.find((company) => company.name.toLowerCase() === target);
+}
+
+export function offersByCompany(companyId: string): Offer[] {
+  return offers.filter((offer) => offer.companyId === companyId);
+}
+
 function normalizeSkill(skill: string): string {
   return skill
     .trim()

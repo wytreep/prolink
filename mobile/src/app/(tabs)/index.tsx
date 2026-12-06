@@ -14,7 +14,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useCV } from '@/context/CVContext';
 import { useFinance } from '@/context/FinanceContext';
 import { useOffers } from '@/context/OffersContext';
-import { matchScore, offers } from '@/data/offers';
+import { getCompanyByName, matchScore, offers } from '@/data/offers';
 import { roleOf } from '@/lib/auth';
 import { firstName, formatCOP, initials, monthLabel } from '@/lib/format';
 import { bucketMeta, colors, radius, spacing, typography } from '@/theme';
@@ -32,6 +32,7 @@ export default function HomeScreen() {
     .sort((a, b) => b.match - a.match);
   const topMatch = ranked[0]?.match ?? 0;
   const spentPct = summary.incomeCop > 0 ? (summary.totalSpentCop / summary.incomeCop) * 100 : 0;
+  const ownCompany = getCompanyByName(user?.company);
 
   if (roleOf(user) === 'empresa') {
     return (
@@ -64,6 +65,17 @@ export default function HomeScreen() {
               onPress={() => router.push('/empresa/postulantes')}
               fullWidth
             />
+            {ownCompany ? (
+              <Button
+                title="Mi ficha de empresa"
+                icon="business-outline"
+                variant="secondary"
+                onPress={() =>
+                  router.push({ pathname: '/empresas/[id]', params: { id: ownCompany.id } })
+                }
+                fullWidth
+              />
+            ) : null}
           </Card>
         </Screen>
       </View>
