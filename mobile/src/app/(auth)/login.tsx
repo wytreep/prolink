@@ -18,7 +18,6 @@ import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuth } from '@/context/AuthContext';
-import { showAlert } from '@/lib/alert';
 import { colors, radius, spacing, typography } from '@/theme';
 
 export default function LoginScreen() {
@@ -115,12 +114,7 @@ export default function LoginScreen() {
 
             <Pressable
               accessibilityRole="button"
-              onPress={() =>
-                showAlert(
-                  'Recuperar contraseña',
-                  'Por ahora pide apoyo a la coordinación académica para restablecer tu acceso. El envío automático de correos llegará en un próximo sprint.',
-                )
-              }
+              onPress={() => router.push('/recuperar')}
               style={styles.forgot}
             >
               <Text style={styles.forgotText}>¿Olvidaste tu contraseña?</Text>

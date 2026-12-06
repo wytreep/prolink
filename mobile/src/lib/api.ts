@@ -123,6 +123,24 @@ export const api = {
     });
   },
 
+  forgotPassword(email: string): Promise<{ message: string; devCode?: string }> {
+    return request<{ message: string; devCode?: string }>('/auth/forgot-password', {
+      method: 'POST',
+      body: { email },
+    });
+  },
+
+  resetPassword(
+    email: string,
+    code: string,
+    password: string,
+  ): Promise<{ message: string }> {
+    return request<{ message: string }>('/auth/reset-password', {
+      method: 'POST',
+      body: { email, code, password },
+    });
+  },
+
   createApplication(
     token: string,
     application: { offerId: string; offerTitle: string; company: string; matchPct: number },

@@ -780,6 +780,8 @@ Petición HTTP
 | GET | `/api/v1/health` | No | Estado del servidor y de la base (`db: up/down`) |
 | POST | `/api/v1/auth/register` | No | Crear cuenta |
 | POST | `/api/v1/auth/login` | No | Iniciar sesión |
+| POST | `/api/v1/auth/forgot-password` | No | Enviar código de 6 dígitos al correo |
+| POST | `/api/v1/auth/reset-password` | No | Cambiar la contraseña con el código |
 | POST | `/api/v1/applications` | Estudiante | Copiar una postulación al servidor |
 | GET | `/api/v1/applications/me` | Estudiante | Postulaciones propias |
 | GET | `/api/v1/applications/company` | Empresa | Postulantes de la empresa |
@@ -819,9 +821,16 @@ PORT=4000
 MONGODB_URI=mongodb+srv://...
 JWT_SECRET=<mínimo 32 caracteres>
 JWT_EXPIRES_IN=1h
+SMTP_HOST=<opcional: servidor de correo>
+SMTP_PORT=587
+SMTP_USER=<opcional>
+SMTP_PASS=<opcional>
+MAIL_FROM=<opcional: remitente>
 ```
 
 Si falta o es inválida, el servidor **no arranca**. Eso evita desplegar con configuración insegura.
+
+Sin `SMTP_*` en desarrollo, `forgot-password` devuelve el código en `devCode` y la app lo muestra como aviso de prueba. En producción, sin SMTP el endpoint responde `503`.
 
 ### 9.6 Formato de error
 
@@ -866,6 +875,34 @@ POST /api/v1/auth/login
 200 OK
 { "token": "...", "user": { "id": "...", "name": "Edwin", "email": "edwin@test.com" } }
 ```
+
+### Recuperar contraseña
+
+```http
+POST /api/v1/auth/forgot-password
+
+{ "email": "edwin@test.com" }
+```
+
+```json
+200 OK
+{ "message": "Si el correo está registrado, enviamos un código de recuperación.", "devCode": "075073" }
+```
+
+`devCode` solo aparece en desarrollo sin SMTP. La respuesta es idéntica exista o no la cuenta (evita enumerar correos).
+
+```http
+POST /api/v1/auth/reset-password
+
+{ "email": "edwin@test.com", "code": "075073", "password": "ClaveNueva9" }
+```
+
+```json
+200 OK
+{ "message": "Contraseña actualizada. Inicia sesión con tu nueva clave." }
+```
+
+El código vence a los 15 minutos, se guarda hasheado y se bloquea a los 5 intentos fallidos.
 
 ### Crear movimiento
 
