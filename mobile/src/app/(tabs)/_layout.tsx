@@ -2,12 +2,16 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAuth } from '@/context/AuthContext';
 import { useFinance } from '@/context/FinanceContext';
+import { roleOf } from '@/lib/auth';
 import { colors } from '@/theme';
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   const { pendingCount } = useFinance();
+  const { user } = useAuth();
+  const isCompany = roleOf(user) === 'empresa';
 
   return (
     <Tabs
@@ -69,6 +73,7 @@ export default function TabsLayout() {
         name="finanzas"
         options={{
           title: 'Finanzas',
+          href: isCompany ? null : undefined,
           tabBarBadge: pendingCount > 0 ? pendingCount : undefined,
           tabBarBadgeStyle: {
             backgroundColor: colors.orange,

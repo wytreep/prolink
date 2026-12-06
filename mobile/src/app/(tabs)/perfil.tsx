@@ -14,14 +14,16 @@ import { useFinance } from '@/context/FinanceContext';
 import { useOffers } from '@/context/OffersContext';
 import { showAlert } from '@/lib/alert';
 import { API_BASE_URL } from '@/lib/api';
+import { roleOf } from '@/lib/auth';
 import { initials } from '@/lib/format';
 import { colors, radius, typography } from '@/theme';
 
 export default function ProfileScreen() {
   const { user, isDemo, signOut } = useAuth();
+  const isCompany = roleOf(user) === 'empresa';
   const { cv, completeness } = useCV();
   const { applications, savedCount } = useOffers();
-  const { pendingCount, isOffline } = useFinance();
+  const { isOffline } = useFinance();
 
   const handleSignOut = () => {
     showAlert(
@@ -40,11 +42,13 @@ export default function ProfileScreen() {
         eyebrow="Cuenta"
         title="Mi perfil"
         right={
-          <HeaderIconButton
-            icon="create-outline"
-            label="Editar hoja de vida"
-            onPress={() => router.push('/cv/editar')}
-          />
+          isCompany ? undefined : (
+            <HeaderIconButton
+              icon="create-outline"
+              label="Editar hoja de vida"
+              onPress={() => router.push('/cv/editar')}
+            />
+          )
         }
       />
       <Screen>
@@ -52,108 +56,136 @@ export default function ProfileScreen() {
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{initials(user?.name ?? 'ProLink')}</Text>
           </View>
-          <Text style={styles.name}>{user?.name ?? 'Estudiante'}</Text>
+          <Text style={styles.name}>{user?.name ?? (isCompany ? 'Empresa' : 'Estudiante')}</Text>
           <Text style={styles.email}>{user?.email}</Text>
-          <Text style={styles.headline}>{cv.headline}</Text>
+          <Text style={styles.headline}>
+            {isCompany ? user?.company ?? 'Cuenta de empresa' : cv.headline}
+          </Text>
           <View style={styles.badges}>
+            <Badge
+              label={isCompany ? 'Empresa' : 'Estudiante'}
+              tone={isCompany ? 'navy' : 'blue'}
+              icon={isCompany ? 'business-outline' : 'school-outline'}
+            />
             <Badge
               label={isDemo ? 'Modo demo' : 'Sesión activa'}
               tone={isDemo ? 'orange' : 'green'}
               icon={isDemo ? 'flask-outline' : 'shield-checkmark-outline'}
             />
-            <Badge label={`${completeness}% CV`} tone="navy" icon="document-text-outline" />
+            {!isCompany ? (
+              <Badge label={`${completeness}% CV`} tone="navy" icon="document-text-outline" />
+            ) : null}
           </View>
           <Button
-            title="Editar perfil y hoja de vida"
+            title={isCompany ? 'Ver postulantes' : 'Editar perfil y hoja de vida'}
             variant="secondary"
-            icon="create-outline"
-            onPress={() => router.push('/cv/editar')}
+            icon={isCompany ? 'people-outline' : 'create-outline'}
+            onPress={() => router.push(isCompany ? '/empresa/postulantes' : '/cv/editar')}
             fullWidth
           />
         </Card>
 
-        <View style={styles.statsRow}>
-          <StatTile
-            icon="send-outline"
-            label="Postulaciones"
-            value={String(applications.length)}
-            tone="navy"
-          />
-          <StatTile
-            icon="bookmark-outline"
-            label="Guardadas"
-            value={String(savedCount)}
-            tone="orange"
-          />
-          <StatTile
-            icon="checkmark-circle-outline"
-            label="CV completo"
-            value={`${completeness}%`}
-            tone="green"
-          />
-        </View>
-
-        <Card style={styles.cvProgress}>
-          <View style={styles.cvProgressTop}>
-            <View style={styles.cvProgressIcon}>
-              <Ionicons name="document-text-outline" size={20} color={colors.navy} />
+        {!isCompany ? (
+          <>
+            <View style={styles.statsRow}>
+              <StatTile
+                icon="send-outline"
+                label="Postulaciones"
+                value={String(applications.length)}
+                tone="navy"
+              />
+              <StatTile
+                icon="bookmark-outline"
+                label="Guardadas"
+                value={String(savedCount)}
+                tone="orange"
+              />
+              <StatTile
+                icon="checkmark-circle-outline"
+                label="CV completo"
+                value={`${completeness}%`}
+                tone="green"
+              />
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.cvProgressTitle}>Tu hoja de vida</Text>
-              <Text style={styles.cvProgressText}>
-                {completeness >= 100
-                  ? 'Lista para descargar y compartir con las empresas.'
-                  : 'Completa las secciones para aumentar tu compatibilidad.'}
-              </Text>
-            </View>
-            <Text style={styles.cvPct}>{completeness}%</Text>
-          </View>
-          <ProgressBar value={completeness} color={colors.navy} height={8} />
+
+            <Card style={styles.cvProgress}>
+              <View style={styles.cvProgressTop}>
+                <View style={styles.cvProgressIcon}>
+                  <Ionicons name="document-text-outline" size={20} color={colors.navy} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.cvProgressTitle}>Tu hoja de vida</Text>
+                  <Text style={styles.cvProgressText}>
+                    {completeness >= 100
+                      ? 'Lista para descargar y compartir con las empresas.'
+                      : 'Completa las secciones para aumentar tu compatibilidad.'}
+                  </Text>
+                </View>
+                <Text style={styles.cvPct}>{completeness}%</Text>
+              </View>
+              <ProgressBar value={completeness} color={colors.navy} height={8} />
+            </Card>
+          </>
+        ) : null}
+
+        <SectionHeader title={isCompany ? 'Mi empresa' : 'Mi actividad'} />
+        <Card padded={false} style={styles.menu}>
+          {isCompany ? (
+            <MenuItem
+              icon="people-outline"
+              label="Postulantes"
+              description="Estudiantes que se postularon a tus ofertas"
+              onPress={() => router.push('/empresa/postulantes')}
+            />
+          ) : (
+            <>
+              <MenuItem
+                icon="document-text-outline"
+                label="Mi hoja de vida"
+                description="Perfil, experiencia, educación y habilidades"
+                onPress={() => router.push('/cv')}
+              />
+              <MenuItem
+                icon="send-outline"
+                label="Mis postulaciones"
+                description="Sigue el estado de cada proceso"
+                onPress={() => router.push('/postulaciones')}
+              />
+              <MenuItem
+                icon="bookmark-outline"
+                label="Ofertas guardadas"
+                description="Disponibles incluso sin conexión"
+                onPress={() => router.push('/ofertas/guardadas')}
+              />
+            </>
+          )}
         </Card>
 
-        <SectionHeader title="Mi actividad" />
-        <Card padded={false} style={styles.menu}>
-          <MenuItem
-            icon="document-text-outline"
-            label="Mi hoja de vida"
-            description="Perfil, experiencia, educación y habilidades"
-            onPress={() => router.push('/cv')}
-          />
-          <MenuItem
-            icon="send-outline"
-            label="Mis postulaciones"
-            description="Sigue el estado de cada proceso"
-            onPress={() => router.push('/postulaciones')}
-          />
-          <MenuItem
-            icon="bookmark-outline"
-            label="Ofertas guardadas"
-            description="Disponibles incluso sin conexión"
-            onPress={() => router.push('/ofertas/guardadas')}
-          />
-        </Card>
-
-        <SectionHeader title="Mis finanzas" />
-        <Card padded={false} style={styles.menu}>
-          <MenuItem
-            icon="pie-chart-outline"
-            label="Regla 50/30/20"
-            description="Cómo se reparte tu presupuesto"
-            onPress={() => router.push('/finanzas/regla')}
-          />
-          <MenuItem
-            icon="flag-outline"
-            label="Metas de ahorro"
-            description="Crea y sigue tus objetivos"
-            onPress={() => router.push('/finanzas/metas')}
-          />
-          <MenuItem
-            icon="receipt-outline"
-            label="Movimientos del mes"
-            description="Ingresos, gastos y pendientes"
-            onPress={() => router.push('/finanzas/movimientos')}
-          />
-        </Card>
+        {!isCompany ? (
+          <>
+            <SectionHeader title="Mis finanzas" />
+            <Card padded={false} style={styles.menu}>
+              <MenuItem
+                icon="pie-chart-outline"
+                label="Regla 50/30/20"
+                description="Cómo se reparte tu presupuesto"
+                onPress={() => router.push('/finanzas/regla')}
+              />
+              <MenuItem
+                icon="flag-outline"
+                label="Metas de ahorro"
+                description="Crea y sigue tus objetivos"
+                onPress={() => router.push('/finanzas/metas')}
+              />
+              <MenuItem
+                icon="receipt-outline"
+                label="Movimientos del mes"
+                description="Ingresos, gastos y pendientes"
+                onPress={() => router.push('/finanzas/movimientos')}
+              />
+            </Card>
+          </>
+        ) : null}
 
         <SectionHeader title="Datos y conexión" />
         <Card style={styles.infoCard}>
@@ -162,12 +194,6 @@ export default function ProfileScreen() {
             label="Estado"
             value={isOffline ? 'Sin conexión' : 'En línea'}
             tone={isOffline ? 'orange' : 'green'}
-          />
-          <InfoRow
-            icon="sync-outline"
-            label="Movimientos pendientes"
-            value={String(pendingCount)}
-            tone={pendingCount ? 'orange' : 'green'}
           />
           <InfoRow
             icon="server-outline"

@@ -38,6 +38,7 @@ ProLink resuelve las tres necesidades desde una sola aplicación móvil.
 | **Habilidades (skill-gap)** | Compatibilidad entre el perfil y cada oferta, con las habilidades que ya tienes y las que te faltan por desarrollar. |
 | **Finanzas** | Ingresos, gastos, presupuesto mensual con la regla **50/30/20**, metas de ahorro e historial. |
 | **Modo offline** | CV, ofertas guardadas y gastos pendientes disponibles sin conexión, con sincronización automática y sin duplicados. |
+| **Roles** | Cuenta de estudiante (busca y postula) o de empresa (recibe postulantes y mueve su estado). |
 
 ## 🧩 Módulos
 
@@ -101,7 +102,7 @@ Decisión de diseño documentada: [ADR-0001 · MongoDB Atlas como base de datos 
 | Usabilidad | Postulación en máximo 3 pasos desde el detalle de la oferta |
 | Responsivo | Teléfonos y tablets |
 | Offline | CV, ofertas guardadas y gastos pendientes sin conexión; sincronización sin duplicados |
-| Seguridad | JWT + bcrypt |
+| Seguridad | JWT + bcrypt; permisos por rol (estudiante/empresa) |
 | Escalabilidad | Backend reemplazable o escalable sin afectar la capa de presentación |
 | Disponibilidad | Modo degradado (offline) sin pérdida de información |
 

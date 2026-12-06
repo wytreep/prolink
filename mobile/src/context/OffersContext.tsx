@@ -2,6 +2,7 @@ import * as Crypto from 'expo-crypto';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
 
 import { demoApplications } from '@/data/demo';
+import { api } from '@/lib/api';
 import { readJSON, writeJSON } from '@/lib/storage';
 import type { Application, Offer } from '@/types';
 import { useAuth } from './AuthContext';
@@ -21,7 +22,7 @@ type OffersContextValue = {
 const OffersContext = createContext<OffersContextValue | null>(null);
 
 export function OffersProvider({ children }: PropsWithChildren) {
-  const { isDemo, scope } = useAuth();
+  const { isDemo, scope, token } = useAuth();
   const savedKey = `prolink.saved:${scope}`;
   const applicationsKey = `prolink.applications:${scope}`;
   const [savedOfferIds, setSavedOfferIds] = useState<string[]>([]);
@@ -59,6 +60,32 @@ export function OffersProvider({ children }: PropsWithChildren) {
     if (isLoaded) void writeJSON(applicationsKey, applications);
   }, [applications, isLoaded, applicationsKey]);
 
+  // La empresa mueve el estado en el servidor; al abrir la sesion se refleja aqui.
+  useEffect(() => {
+    if (!isLoaded || !token || isDemo) return;
+    let active = true;
+    api
+      .myApplications(token)
+      .then(({ items }) => {
+        if (!active || !items.length) return;
+        setApplications((prev) => {
+          const byOffer = new Map(prev.map((application) => [application.offerId, application]));
+          for (const remote of items) {
+            const local = byOffer.get(remote.offerId);
+            byOffer.set(
+              remote.offerId,
+              local ? { ...local, status: remote.status } : remote,
+            );
+          }
+          return [...byOffer.values()].sort((a, b) => b.appliedAt.localeCompare(a.appliedAt));
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [isLoaded, token, isDemo]);
+
   const isSaved = useCallback(
     (offerId: string) => savedOfferIds.includes(offerId),
     [savedOfferIds],
@@ -88,9 +115,20 @@ export function OffersProvider({ children }: PropsWithChildren) {
         matchPct,
       };
       setApplications((prev) => [application, ...prev]);
+      // Se copia al servidor para que la empresa la vea; si falla, sigue local.
+      if (token && !isDemo) {
+        void api
+          .createApplication(token, {
+            offerId: offer.id,
+            offerTitle: offer.title,
+            company: offer.company,
+            matchPct,
+          })
+          .catch(() => undefined);
+      }
       return true;
     },
-    [applications],
+    [applications, token, isDemo],
   );
 
   const value = useMemo<OffersContextValue>(

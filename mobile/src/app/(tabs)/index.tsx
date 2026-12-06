@@ -15,6 +15,7 @@ import { useCV } from '@/context/CVContext';
 import { useFinance } from '@/context/FinanceContext';
 import { useOffers } from '@/context/OffersContext';
 import { matchScore, offers } from '@/data/offers';
+import { roleOf } from '@/lib/auth';
 import { firstName, formatCOP, initials, monthLabel } from '@/lib/format';
 import { bucketMeta, colors, radius, spacing, typography } from '@/theme';
 
@@ -31,6 +32,43 @@ export default function HomeScreen() {
     .sort((a, b) => b.match - a.match);
   const topMatch = ranked[0]?.match ?? 0;
   const spentPct = summary.incomeCop > 0 ? (summary.totalSpentCop / summary.incomeCop) * 100 : 0;
+
+  if (roleOf(user) === 'empresa') {
+    return (
+      <View style={styles.screen}>
+        <View style={[styles.header, { paddingTop: insets.top + 14 }]}>
+          <View style={styles.headerRow}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{initials(user?.name ?? 'Empresa')}</Text>
+            </View>
+            <View style={styles.greetingBlock}>
+              <Text style={styles.greeting}>Hola, {firstName(user?.name ?? 'empresa')}</Text>
+              <Text style={styles.greetingSub}>{user?.company ?? 'Cuenta de empresa'}</Text>
+            </View>
+          </View>
+        </View>
+
+        <Screen>
+          <Card style={styles.companyCard}>
+            <View style={styles.companyIcon}>
+              <Ionicons name="business-outline" size={24} color={colors.navy} />
+            </View>
+            <Text style={styles.companyTitle}>Panel de empresa</Text>
+            <Text style={styles.companyText}>
+              Revisa quién se postuló a las ofertas de {user?.company ?? 'tu empresa'} y mueve su
+              estado a entrevista.
+            </Text>
+            <Button
+              title="Ver postulantes"
+              icon="people-outline"
+              onPress={() => router.push('/empresa/postulantes')}
+              fullWidth
+            />
+          </Card>
+        </Screen>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.screen}>
@@ -324,6 +362,29 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.bg,
+  },
+  companyCard: {
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 28,
+  },
+  companyIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 18,
+    backgroundColor: colors.ice,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  companyTitle: {
+    ...typography.h2,
+    color: colors.text,
+  },
+  companyText: {
+    ...typography.small,
+    color: colors.muted,
+    textAlign: 'center',
+    lineHeight: 19,
   },
   header: {
     backgroundColor: colors.navy,

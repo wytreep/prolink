@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { api } from '@/lib/api';
 import { readJSON, removeKey, secureGet, secureSet, writeJSON } from '@/lib/storage';
-import type { AuthResponse, User } from '@/types';
+import type { AuthResponse, Role, User } from '@/types';
 
 const TOKEN_KEY = 'prolink.token';
 const USER_KEY = 'prolink.user';
@@ -12,6 +12,7 @@ const DEMO_USER: User = {
   id: 'demo',
   name: 'Laura Gómez',
   email: 'laura.gomez@uniajc.edu.co',
+  role: 'estudiante',
 };
 
 type AuthContextValue = {
@@ -22,7 +23,7 @@ type AuthContextValue = {
   isAuthenticated: boolean;
   scope: string;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (name: string, email: string, password: string) => Promise<void>;
+  signUp: (name: string, email: string, password: string, role?: Role, company?: string) => Promise<void>;
   signInDemo: () => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -80,8 +81,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
   );
 
   const signUp = useCallback(
-    async (name: string, email: string, password: string) => {
-      const auth = await api.register(name.trim(), email.trim().toLowerCase(), password);
+    async (name: string, email: string, password: string, role: Role = 'estudiante', company?: string) => {
+      const auth = await api.register(name.trim(), email.trim().toLowerCase(), password, role, company);
       setUser(auth.user);
       setToken(auth.token);
       setIsDemo(false);
