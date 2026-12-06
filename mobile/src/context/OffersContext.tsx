@@ -68,15 +68,17 @@ export function OffersProvider({ children }: PropsWithChildren) {
       .myApplications(token)
       .then(({ items }) => {
         if (!active || !items.length) return;
-        const statusByOffer = new Map(items.map((item) => [item.offerId, item.status]));
-        setApplications((prev) =>
-          prev.map((application) => {
-            const status = statusByOffer.get(application.offerId);
-            return status && status !== application.status
-              ? { ...application, status }
-              : application;
-          }),
-        );
+        setApplications((prev) => {
+          const byOffer = new Map(prev.map((application) => [application.offerId, application]));
+          for (const remote of items) {
+            const local = byOffer.get(remote.offerId);
+            byOffer.set(
+              remote.offerId,
+              local ? { ...local, status: remote.status } : remote,
+            );
+          }
+          return [...byOffer.values()].sort((a, b) => b.appliedAt.localeCompare(a.appliedAt));
+        });
       })
       .catch(() => undefined);
     return () => {

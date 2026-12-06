@@ -42,11 +42,13 @@ export default function ProfileScreen() {
         eyebrow="Cuenta"
         title="Mi perfil"
         right={
-          <HeaderIconButton
-            icon="create-outline"
-            label="Editar hoja de vida"
-            onPress={() => router.push('/cv/editar')}
-          />
+          isCompany ? undefined : (
+            <HeaderIconButton
+              icon="create-outline"
+              label="Editar hoja de vida"
+              onPress={() => router.push('/cv/editar')}
+            />
+          )
         }
       />
       <Screen>
