@@ -476,7 +476,9 @@ El modo demo:
 |---|---|---|
 | bcrypt 12 rondas | `auth.controller.ts` | No almacenar contraseñas legibles |
 | JWT HS256 con `sub` | `auth.controller.ts` | Identificar al usuario sin sesiones en servidor |
-| `requireAuth` | `middleware/auth.ts` | Proteger todas las rutas `/finance` |
+| `requireAuth` | `middleware/auth.ts` | Proteger todas las rutas `/finance` y `/applications` |
+| Rol en el JWT (`role`, `company`) | `auth.controller.ts` | Saber si la cuenta es estudiante o empresa sin consultar la BD |
+| `requireRole` + validación de empresa | `middleware/auth.ts`, `application.controller.ts` | Cada rol entra solo a lo suyo; una empresa no toca postulaciones ajenas |
 | Zod | controladores | Rechazar datos mal formados antes de tocar la base |
 | Rate limit global 300/15 min | `app.ts` | Mitigar abuso |
 | Rate limit auth 20/15 min | `app.ts` | Mitigar fuerza bruta |
@@ -527,6 +529,7 @@ Reglas:
 - Una postulación nueva entra como `en_revision`.
 - Estados posibles: `enviada`, `en_revision`, `entrevista`, `no_seleccionada`.
 - El contador de postulaciones activas excluye las `no_seleccionada`.
+- Cada postulación también se copia a la API (`POST /applications`) para que la empresa la vea; si el servidor falla, la copia local sigue funcionando. Al iniciar sesión se refrescan los estados que la empresa cambió desde su panel.
 
 ### 7.3 Hoja de vida
 
@@ -777,6 +780,10 @@ Petición HTTP
 | GET | `/api/v1/health` | No | Estado del servidor y de la base (`db: up/down`) |
 | POST | `/api/v1/auth/register` | No | Crear cuenta |
 | POST | `/api/v1/auth/login` | No | Iniciar sesión |
+| POST | `/api/v1/applications` | Estudiante | Copiar una postulación al servidor |
+| GET | `/api/v1/applications/me` | Estudiante | Postulaciones propias |
+| GET | `/api/v1/applications/company` | Empresa | Postulantes de la empresa |
+| PATCH | `/api/v1/applications/:id/status` | Empresa | Mover estado (entrevista / no seleccionada) |
 | GET | `/api/v1/finance/transactions?month=YYYY-MM` | Sí | Movimientos del mes |
 | POST | `/api/v1/finance/transactions` | Sí | Crear movimiento |
 | POST | `/api/v1/finance/transactions/sync` | Sí | Sincronizar lote offline |
@@ -841,9 +848,11 @@ Content-Type: application/json
 201 Created
 {
   "token": "eyJhbGciOi...",
-  "user": { "id": "6710...", "name": "Edwin", "email": "edwin@test.com" }
+  "user": { "id": "6710...", "name": "Edwin", "email": "edwin@test.com", "role": "estudiante" }
 }
 ```
+
+Para una cuenta de empresa se envía `"role": "empresa"` y `"company": "Nexora Labs"`; la respuesta incluye ambos campos. Si el APK viejo no envía `role`, la cuenta queda como estudiante.
 
 ### Login
 
@@ -1337,6 +1346,7 @@ Si la IP del paso 1 es distinta a la que está en **Atlas → Security → Netwo
 - Dashboard con métricas reales del estado local.
 - Ofertas con búsqueda, filtros, guardado y detalle.
 - Postulaciones con seguimiento y prevención de duplicados.
+- Roles estudiante/empresa con permisos en la API y panel de postulantes para la empresa.
 - Hoja de vida editable, completitud y exportación a PDF.
 - Finanzas con API, resumen 50/30/20, metas, historial y modo offline.
 - Sincronización idempotente con `clientId`.
@@ -1344,7 +1354,7 @@ Si la IP del paso 1 es distinta a la que está en **Atlas → Security → Netwo
 
 ### Extensiones naturales
 
-1. **Backend de ofertas, postulaciones y CV**: mover los datos locales a MongoDB y reutilizar los contextos.
+1. **Backend de ofertas y CV**: mover los datos locales a MongoDB y reutilizar los contextos.
 2. **Paquete compartido de tipos/contratos**: evitar duplicar `Transaction` entre app y API.
 3. **Refresh tokens**: sesiones más largas sin obligar a volver a iniciar sesión.
 4. **Pruebas E2E** con Detox o Maestro para los flujos críticos.

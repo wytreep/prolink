@@ -1,7 +1,12 @@
+export type Role = 'estudiante' | 'empresa' | 'admin';
+
 export type User = {
   id: string;
   name: string;
   email: string;
+  /** Los usuarios guardados antes de los roles no lo traen: se asumen estudiantes. */
+  role?: Role;
+  company?: string;
 };
 
 export type Bucket = 'needs' | 'wants' | 'savings';
@@ -89,6 +94,9 @@ export type Application = {
   status: ApplicationStatus;
   appliedAt: string;
   matchPct: number;
+  /** Solo los devuelve la API para el panel de la empresa. */
+  studentName?: string;
+  studentEmail?: string;
 };
 
 export type Experience = {

@@ -15,10 +15,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/BrandMark';
 import { Banner } from '@/components/ui/Banner';
+import { Chip } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuth } from '@/context/AuthContext';
+import { companies } from '@/data/offers';
 import { colors, radius, spacing, typography } from '@/theme';
+import type { Role } from '@/types';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -29,6 +32,8 @@ export default function RegisterScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [role, setRole] = useState<Role>('estudiante');
+  const [company, setCompany] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -50,9 +55,13 @@ export default function RegisterScreen() {
       setError('Las contraseñas no coinciden.');
       return;
     }
+    if (role === 'empresa' && !company) {
+      setError('Selecciona la empresa a la que perteneces.');
+      return;
+    }
     setLoading(true);
     try {
-      await signUp(name, email, password);
+      await signUp(name, email, password, role, role === 'empresa' ? company : undefined);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No pudimos crear tu cuenta.');
     } finally {
@@ -97,8 +106,41 @@ export default function RegisterScreen() {
           <View style={styles.card}>
             <Text style={styles.title}>Crea tu cuenta</Text>
             <Text style={styles.subtitle}>
-              Conecta tu perfil con prácticas, habilidades y finanzas en un solo lugar.
+              {role === 'empresa'
+                ? 'Registra tu empresa y revisa a los estudiantes que se postulan.'
+                : 'Conecta tu perfil con prácticas, habilidades y finanzas en un solo lugar.'}
             </Text>
+
+            <View style={styles.roleRow}>
+              <Chip
+                label="Estudiante"
+                icon="school-outline"
+                selected={role === 'estudiante'}
+                onPress={() => setRole('estudiante')}
+              />
+              <Chip
+                label="Empresa"
+                icon="business-outline"
+                selected={role === 'empresa'}
+                onPress={() => setRole('empresa')}
+              />
+            </View>
+
+            {role === 'empresa' ? (
+              <View style={styles.companyBlock}>
+                <Text style={styles.fieldLabel}>¿En qué empresa trabajas?</Text>
+                <View style={styles.companyGrid}>
+                  {companies.map((item) => (
+                    <Chip
+                      key={item.id}
+                      label={item.name}
+                      selected={company === item.name}
+                      onPress={() => setCompany(item.name)}
+                    />
+                  ))}
+                </View>
+              </View>
+            ) : null}
 
             {error ? <Banner tone="error" title="Revisa los datos" message={error} /> : null}
 
@@ -113,8 +155,8 @@ export default function RegisterScreen() {
               textContentType="name"
             />
             <Input
-              label="Correo institucional"
-              placeholder="tu.correo@uniajc.edu.co"
+              label={role === 'empresa' ? 'Correo corporativo' : 'Correo institucional'}
+              placeholder={role === 'empresa' ? 'tu.correo@empresa.co' : 'tu.correo@uniajc.edu.co'}
               icon="mail-outline"
               value={email}
               onChangeText={setEmail}
@@ -239,6 +281,23 @@ const styles = StyleSheet.create({
     color: colors.muted,
     lineHeight: 18,
     marginTop: -8,
+  },
+  roleRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  companyBlock: {
+    gap: 8,
+  },
+  fieldLabel: {
+    ...typography.small,
+    color: colors.text,
+    fontWeight: '700',
+  },
+  companyGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
   },
   terms: {
     ...typography.tiny,

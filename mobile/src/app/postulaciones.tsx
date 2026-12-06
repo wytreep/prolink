@@ -3,42 +3,18 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Badge, Chip, type BadgeTone } from '@/components/ui/Badge';
+import { Badge, Chip } from '@/components/ui/Badge';
 import { AppHeader } from '@/components/ui/AppHeader';
 import { StatTile } from '@/components/ui/Card';
 import { EmptyState, Screen } from '@/components/ui/Screen';
 import { useOffers } from '@/context/OffersContext';
 import { getOffer } from '@/data/offers';
+import { APPLICATION_STATUS as STATUS } from '@/lib/applications';
 import { formatDate } from '@/lib/format';
 import { colors, radius, shadow, typography } from '@/theme';
 import type { ApplicationStatus } from '@/types';
 
 type Filter = 'Todas' | ApplicationStatus;
-
-const STATUS: Record<
-  ApplicationStatus,
-  { label: string; tone: BadgeTone; icon: keyof typeof Ionicons.glyphMap; color: string }
-> = {
-  enviada: { label: 'Enviada', tone: 'blue', icon: 'send-outline', color: colors.blue },
-  en_revision: {
-    label: 'En revisión',
-    tone: 'yellow',
-    icon: 'time-outline',
-    color: colors.yellow,
-  },
-  entrevista: {
-    label: 'Entrevista',
-    tone: 'green',
-    icon: 'people-outline',
-    color: colors.greenDark,
-  },
-  no_seleccionada: {
-    label: 'No seleccionada',
-    tone: 'red',
-    icon: 'close-circle-outline',
-    color: colors.redDark,
-  },
-};
 
 const FILTERS: Filter[] = ['Todas', 'en_revision', 'entrevista', 'enviada', 'no_seleccionada'];
 

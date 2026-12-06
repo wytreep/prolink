@@ -6,7 +6,10 @@ import type {
   ApiSyncResult,
   ApiTransaction,
   ApiTransactionList,
+  Application,
+  ApplicationStatus,
   AuthResponse,
+  Role,
   Transaction,
 } from '@/types';
 
@@ -42,7 +45,7 @@ export class ApiError extends Error {
 }
 
 type RequestOptions = {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PATCH';
   body?: unknown;
   token?: string | null;
   timeoutMs?: number;
@@ -107,10 +110,43 @@ export const api = {
     });
   },
 
-  register(name: string, email: string, password: string): Promise<AuthResponse> {
+  register(
+    name: string,
+    email: string,
+    password: string,
+    role: Role = 'estudiante',
+    company?: string,
+  ): Promise<AuthResponse> {
     return request<AuthResponse>('/auth/register', {
       method: 'POST',
-      body: { name, email, password },
+      body: { name, email, password, role, ...(company ? { company } : {}) },
+    });
+  },
+
+  createApplication(
+    token: string,
+    application: { offerId: string; offerTitle: string; company: string; matchPct: number },
+  ): Promise<Application> {
+    return request<Application>('/applications', { method: 'POST', token, body: application });
+  },
+
+  myApplications(token: string): Promise<{ items: Application[] }> {
+    return request<{ items: Application[] }>('/applications/me', { token });
+  },
+
+  companyApplications(token: string): Promise<{ items: Application[] }> {
+    return request<{ items: Application[] }>('/applications/company', { token });
+  },
+
+  updateApplicationStatus(
+    token: string,
+    id: string,
+    status: Exclude<ApplicationStatus, 'enviada'>,
+  ): Promise<Application> {
+    return request<Application>(`/applications/${encodeURIComponent(id)}/status`, {
+      method: 'PATCH',
+      token,
+      body: { status },
     });
   },
 
