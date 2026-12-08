@@ -14,11 +14,11 @@
 
 </div>
 
-<p align="center"><img src="docs/images/05-mockups-principales.png" alt="Mockups principales de ProLink" width="900"></p>
+<p align="center"><img src="docs/images/09-app-pantallas.png" alt="Capturas actuales de ProLink" width="900"></p>
 
 ## Tabla de contenido
 
-[Problema](#-problema) · [Qué ofrece](#-qué-ofrece) · [Módulos](#-módulos) · [Arquitectura](#-arquitectura) · [Mockups](#-mockups) · [Requerimientos no funcionales](#-requerimientos-no-funcionales) · [Proceso y roadmap](#-proceso-y-roadmap) · [Equipo](#-equipo) · [Documentación](#-documentación)
+[Problema](#-problema) · [Qué ofrece](#-qué-ofrece) · [Módulos](#-módulos) · [Arquitectura](#-arquitectura) · [Capturas](#-capturas-de-la-app) · [Requerimientos no funcionales](#-requerimientos-no-funcionales) · [Proceso y roadmap](#-proceso-y-roadmap) · [Equipo](#-equipo) · [Documentación](#-documentación)
 
 ## 🎯 Problema
 
@@ -83,10 +83,10 @@ Arquitectura en **3 capas** (presentación → negocio → datos), con caché lo
 
 Decisión de diseño documentada: [ADR-0001 · MongoDB Atlas como base de datos única](docs/adr/0001-mongodb-como-base-de-datos-unica.md).
 
-## 📱 Mockups
+## 📱 Capturas de la app
 
-<p align="center"><img src="docs/images/05-mockups-principales.png" alt="Login, ofertas, hoja de vida y presupuesto" width="880"></p>
-<p align="center"><img src="docs/images/06-mockups-complementarios.png" alt="Detalle con skill-gap, postulaciones, regla 50/30/20 y modo offline" width="880"></p>
+<p align="center"><img src="docs/images/09-app-pantallas.png" alt="Ofertas, detalle con compatibilidad, hoja de vida y presupuesto" width="880"></p>
+<p align="center"><img src="docs/images/10-app-pruebas.png" alt="Postulaciones, hoja de vida en PDF y sincronizacion sin conexion" width="880"></p>
 
 <table align="center">
 <tr>
@@ -143,6 +143,7 @@ Docente: **Leidy Johanna Carvajal** · Institución Universitaria Antonio José 
 - [Guía de despliegue: Render, Atlas y APK](docs/DEPLOY.md)
 - [Registro de pruebas automatizadas](docs/PRUEBAS_E2E.md)
 - [Informe de pruebas con capturas](docs/INFORME_PRUEBAS.md) · [versión en Word para entrega](docs/INFORME_PRUEBAS.docx)
+- [Documento técnico del proyecto en Word, normas APA 7](docs/ProLink_Documento_Tecnico_APA7.docx)
 - [App móvil — instalación, modo demo y conexión con la API](mobile/README.md)
 - Gestión del backlog: Jira, proyecto **PRL**
 
